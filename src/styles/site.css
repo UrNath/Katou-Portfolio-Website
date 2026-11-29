@@ -146,11 +146,13 @@ h1, h2, h3 { text-wrap: balance; }
 .site[data-page="contact"] { --e-from: translate3d(8%, -8%, 0) scale(.88); --e-from-big: translate3d(12%, -12%, 0) scale(.82); }
 /* After a page wipe the entrance is slower and starts a little later, so it lands as the wipe opens. */
 html.vt-wipe .site { --e-dur: .85s; --e-big: 1.05s; --e-step: 70ms; }
+/* cheaper tier: the wipe is shorter, so the entrance is too */
+html.fx-lite.vt-wipe .site { --e-dur: .5s; --e-big: .6s; --e-step: 40ms; }
 html.vt-wipe .page > :first-child { --e-base: .22s; }
 
 /* ---------- per-page wipes (src/lib/page-wipe.js drives these snapshots) ---------- */
 .nk-rib { position: fixed; inset: 0; z-index: 0; pointer-events: none; display: none; }
-html.vt-wipe .nk-rib { display: block; }
+html.vt-ribs .nk-rib { display: block; }
 ::view-transition-group(nk-rib1), ::view-transition-group(nk-rib2), ::view-transition-new(nk-rib1), ::view-transition-new(nk-rib2) { animation: none; }
 html.vt-wipe::view-transition-old(root), html.vt-wipe::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 html.vt-old-top::view-transition-old(root) { z-index: 1; }

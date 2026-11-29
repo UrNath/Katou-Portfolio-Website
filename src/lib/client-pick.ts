@@ -46,6 +46,8 @@ const poly = (p: P[]) => `polygon(${p.map((v) => `${v[0].toFixed(1)}px ${v[1].to
 let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
 const hexA = (hex: string, a: number) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
 const EDGE = ['#c6f432', '#8fc8ff', '#f3c443'];
+// Cheaper effects tier (no GPU, weak CPU, or slow frames seen): see Site.astro and the frame check in arrive().
+const lite = () => html.classList.contains('fx-lite');
 const NS = 'http://www.w3.org/2000/svg';
 
 if (api && ov && top && !reduced) init(api, ov, top);
@@ -154,11 +156,13 @@ function init(api: NonNullable<Window['nkClients']>, ov: HTMLElement, top: HTMLE
 
   /* ---------- effect pieces ---------- */
   function speed(op: number, t: number) {
+    if (lite()) op = 0;
     spdG.setAttribute('opacity', op.toFixed(3)); if (op <= 0) return;
     SL.forEach((l, i) => { const x = ((l.o * W + t * l.v) % (W + l.len * 2)) - l.len; const r = SLR[i];
       r.setAttribute('x', x.toFixed(0)); r.setAttribute('y', (l.y * H).toFixed(0)); r.setAttribute('width', l.len.toFixed(0)); r.setAttribute('height', l.w.toFixed(1)); r.setAttribute('fill', l.c); r.setAttribute('opacity', l.a.toFixed(2)); });
   }
   function focus(op: number, t: number, grow: number) {
+    if (lite()) op = 0;
     focG.setAttribute('opacity', op.toFixed(3)); if (op <= 0) return;
     let s2 = Math.floor(t / 45) * 977 + 13; const r2 = () => (s2 = (s2 * 16807) % 2147483647) / 2147483647;
     const ex = CX[SEL], ey = CY[SEL], R = Math.hypot(W, H) * 1.2;
@@ -167,23 +171,28 @@ function init(api: NonNullable<Window['nkClients']>, ov: HTMLElement, top: HTMLE
       p.setAttribute('fill', i % 7 === 0 ? '#c6f432' : (i % 5 === 0 ? '#8fc8ff' : '#eef1f6')); p.setAttribute('opacity', (.35 + r2() * .55).toFixed(2)); });
   }
   function card(k: number, dx: number, dy: number, sc: number, br: number, op: number, bob = 0) {
-    const c = cards[k], m = models[k], tr = `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(${sc.toFixed(4)})`, fl = br < .999 ? `brightness(${br.toFixed(3)})` : '';
-    c.b.style.transform = tr; c.b.style.filter = fl; c.b.style.opacity = String(op);
-    m.w.style.transform = `translate(${dx.toFixed(1)}px,${(dy + bob).toFixed(1)}px) scale(${sc.toFixed(4)})`; m.w.style.filter = fl; m.w.style.opacity = String(op);
+    const c = cards[k], m = models[k], tr = `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(${sc.toFixed(4)})`;
+    // cheap tier dims with opacity (composited) instead of a brightness filter, and the model does not bob
+    const cheap = lite(), fl = !cheap && br < .999 ? `brightness(${br.toFixed(3)})` : '', o = cheap ? op * lerp(.5, 1, clamp((br - .45) / .55)) : op;
+    if (cheap) bob = 0;
+    c.b.style.transform = tr; c.b.style.filter = fl; c.b.style.opacity = String(o);
+    m.w.style.transform = `translate(${dx.toFixed(1)}px,${(dy + bob).toFixed(1)}px) scale(${sc.toFixed(4)})`; m.w.style.filter = fl; m.w.style.opacity = String(o);
   }
   const frameAt = (p: P[], op: number) => { [FM, FMC, FMS].forEach((f) => f.setAttribute('points', pts(p))); FM.setAttribute('opacity', op.toFixed(3)); };
   function glitch(on: boolean, t: number) {
+    if (lite()) on = false;
     const fl = Math.floor(t / 40) % 2, j = (Math.floor(t / 40) % 5) - 2;
     FMC.setAttribute('opacity', on && fl ? '.9' : '0'); FMS.setAttribute('opacity', on && !fl ? '.9' : '0');
     FMC.setAttribute('transform', `translate(${-10 + j * 4},${j * 2})`); FMS.setAttribute('transform', `translate(${10 - j * 4},${-j * 2})`);
   }
   let lastBars = -1;
   function bars(on: boolean, t: number) {
+    if (lite()) on = false;
     const bi = on ? Math.floor(t / 40) : -1; if (bi === lastBars) return; lastBars = bi;
     BARS.innerHTML = bi < 0 ? '' : Array.from({ length: 5 }, (_, k) => { const y = CY[SEL] - CH / 2 + rnd() * CH, hh = 6 + rnd() * 26, x = CX[SEL] - CW / 2 - TN * CH / 2 + rnd() * CW * .4;
       return `<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${(CW * .5 + rnd() * CW * .7).toFixed(0)}" height="${hh.toFixed(0)}" fill="${k % 2 ? '#8fc8ff' : '#c6f432'}" opacity=".55" style="mix-blend-mode:screen"/>`; }).join('');
   }
-  const streak = (q: number) => { SWK.setAttribute('opacity', q > 0 && q < 1 ? '1' : '0'); SWK.setAttribute('transform', `translate(${lerp(CX[SEL] - CW, CX[SEL] + CW * .9, XR(clamp(q))).toFixed(1)},0)`); };
+  const streak = (q: number) => { if (lite()) q = -1; SWK.setAttribute('opacity', q > 0 && q < 1 ? '1' : '0'); SWK.setAttribute('transform', `translate(${lerp(CX[SEL] - CW, CX[SEL] + CW * .9, XR(clamp(q))).toFixed(1)},0)`); };
   const impact = (t: number, at: number) => { const k = t - at; impactEl.style.opacity = k >= 0 && k < 120 ? '1' : '0'; impactEl.className = 'cp-impact ' + (k >= 0 && k < 60 ? 'i1' : 'i2'); };
   const SPP: [number, number, number][] = [[-.48, -.36, 58], [.43, -.43, 42], [.49, .25, 52], [-.52, .33, 40], [-.25, -.52, 28], [.32, .48, 30], [.58, -.12, 26], [-.61, -.03, 24]];
   function sparkles(t: number, at: number) {
@@ -193,7 +202,9 @@ function init(api: NonNullable<Window['nkClients']>, ov: HTMLElement, top: HTMLE
   }
   // the overlay with a card-shaped hole: the real page shows through the hole as it opens
   function hole(e: number | null) {
-    if (e === null) { ov.style.clipPath = ''; return; }
+    if (e === null) { ov.style.clipPath = ''; ov.style.opacity = ''; return; }
+    // cheap tier: the roster fades away over the page instead of a card-shaped hole growing every frame
+    if (lite()) { ov.style.clipPath = ''; ov.style.opacity = (1 - e).toFixed(3); return; }
     const g = geo(e);
     ov.style.clipPath = `polygon(evenodd,0px 0px,${W}px 0px,${W}px ${H}px,0px ${H}px,0px 0px,${g.map((v) => `${v[0].toFixed(1)}px ${v[1].toFixed(1)}px`).join(',')},${g[0][0].toFixed(1)}px ${g[0][1].toFixed(1)}px,0px 0px)`;
   }
@@ -202,8 +213,12 @@ function init(api: NonNullable<Window['nkClients']>, ov: HTMLElement, top: HTMLE
   type R = { x: number; y: number; w: number; h: number };
   const rectIn = (e: Element): R => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top - barh, w: r.width, h: r.height }; };
   function fly(a: R, b: R, e: number, clip: string, pal: Pal) {
-    Object.assign(FLY.style, { left: `${lerp(a.x, b.x, e).toFixed(1)}px`, top: `${lerp(a.y, b.y, e).toFixed(1)}px`, width: `${lerp(a.w, b.w, e).toFixed(1)}px`, height: `${lerp(a.h, b.h, e).toFixed(1)}px` });
-    const o = (3 * (1 - e)).toFixed(2);
+    // the image keeps its resting size; position and (uniform) scale move by transform, which the compositor can handle
+    Object.assign(FLY.style, { left: `${b.x.toFixed(1)}px`, top: `${b.y.toFixed(1)}px`, width: `${b.w.toFixed(1)}px`, height: `${b.h.toFixed(1)}px`, transformOrigin: '0 0' });
+    const sc = lerp(a.w, b.w, e) / b.w;
+    FLY.style.transform = `translate(${(lerp(a.x, b.x, e) - b.x).toFixed(1)}px,${(lerp(a.y, b.y, e) - b.y).toFixed(1)}px) scale(${sc.toFixed(4)})`;
+    if (lite()) { FLY.style.filter = 'drop-shadow(12px 16px 0 rgb(0 0 0 / .3))'; flyW.style.clipPath = 'none'; return; }
+    const o = (3 * (1 - e) / sc).toFixed(2);
     // white sticker outline in the card fades into the page's own rim light, glow and cast shadow
     const g = e.toFixed(3);
     FLY.style.filter = `drop-shadow(${o}px 0 0 #eef1f6) drop-shadow(-${o}px 0 0 #eef1f6) drop-shadow(0 ${o}px 0 #eef1f6) drop-shadow(0 -${o}px 0 #eef1f6) drop-shadow(0 0 ${(1.5 * e).toFixed(2)}px ${pal.rim}) drop-shadow(0 0 ${(26 * e).toFixed(1)}px ${hexA(pal.acc, .6 * e)}) drop-shadow(${lerp(10, 16, e).toFixed(1)}px ${lerp(12, 22, e).toFixed(1)}px ${(20 * e).toFixed(1)}px rgba(0,0,0,${lerp(.3, .42, +g).toFixed(3)}))`;
@@ -258,8 +273,15 @@ function init(api: NonNullable<Window['nkClients']>, ov: HTMLElement, top: HTMLE
       PICK = { hover: (k) => { hv = k; }, choose, hv: () => hv };
       if (document.activeElement === document.body || !document.activeElement) cards[hv].b.focus({ preventScroll: true });
     };
+    let lastNow = 0; const gaps: number[] = [];
     function frame(now: number) {
       const t = now - t0;
+      // if this device cannot keep up while the cards fly in, switch to the cheaper tier for the rest of the visit and after
+      if (!lite() && t > 0 && t < 700) {
+        if (lastNow) gaps.push(now - lastNow);
+        if (gaps.length === 24) { const g = [...gaps].sort((x, y) => x - y)[17]; if (g > 30) { html.classList.add('fx-lite'); try { localStorage.setItem('nk-fx', 'lite'); } catch { /* ignore */ } } }
+      }
+      lastNow = now;
       let tt = Math.max(0, t);
       if (!picked) { if (t >= TP) { tt = TP; if (!PICK) startPick(); } } else tt = TP + (t - tc);
       const u = picked ? tt - TP : -1;              // time since the pick

@@ -54,3 +54,12 @@ html.cp-landed .client:not([hidden]) .char-echo { animation: cp-echo .45s ease b
   background: radial-gradient(ellipse 62% 70% at 82% 78%, var(--shade) 0, var(--shade) 28%, transparent 100%); }
 .cp-name::after { content: ""; display: block; margin: calc(var(--ch) * .012) 0 0 auto; width: 62%; height: var(--edge-h, 6px); background: var(--edge); transform: skewX(-12deg); box-shadow: 0 0 12px var(--edge); }
 .cp-name.on { opacity: 1; transform: none; }
+
+/* compositor hints: the cards and models move by transform and opacity only */
+.cp-card, .cp-model, .cp-fly { will-change: transform, opacity; }
+/* cheaper effects tier (no GPU or a slow device): no filters, masks or blend modes in the roster */
+.fx-lite .cp-panel::after { display: none; }
+.fx-lite .cp-model img, .fx-lite .cp-hf, .fx-lite .cp-spk path { filter: none; }
+.fx-lite .cp-edge { box-shadow: none; }
+.fx-lite .cp-name { text-shadow: 0 2px 0 rgb(5 10 35 / .5); }
+.fx-lite .cp-name::after { box-shadow: none; }

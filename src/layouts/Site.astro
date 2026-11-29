@@ -68,6 +68,23 @@ const mailIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
         var root = document.documentElement, n = navigator;
         var lite = (n.hardwareConcurrency && n.hardwareConcurrency <= 4) || (n.deviceMemory && n.deviceMemory <= 4);
         try { var saved = localStorage.getItem('nk-fx'); if (saved === 'lite') lite = true; if (saved === 'full') lite = false; } catch (e) {}
+        // No GPU (software rendering): full-screen motion is drawn by the CPU, so always use the cheaper tier.
+        // Checked once per visit; a WebGL context that would be slow (failIfMajorPerformanceCaveat) or a software renderer counts.
+        try {
+          var gpu = sessionStorage.getItem('nk-gpu');
+          if (!gpu) {
+            gpu = 'hw';
+            var c = document.createElement('canvas'), gl = c.getContext('webgl', { failIfMajorPerformanceCaveat: true });
+            if (!gl) gpu = 'sw';
+            else {
+              var info = gl.getExtension('WEBGL_debug_renderer_info'), r = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+              if (/swiftshader|llvmpipe|softpipe|software|basic render|microsoft basic/i.test(r)) gpu = 'sw';
+              var lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+            }
+            sessionStorage.setItem('nk-gpu', gpu);
+          }
+          if (gpu === 'sw') lite = true;
+        } catch (e) {}
         if (lite) root.classList.add('fx-lite');
       })();
     </script>

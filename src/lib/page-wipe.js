@@ -13,6 +13,8 @@
  * to wipes in over it. Lime and gold ribbons trail the edge, the page underneath parallaxes and dims,
  * and the nav highlight slides and stretches to the new item. Only uniform scaling is used.
  * Pages outside the nav, reduced motion and browsers without view transitions keep the plain fade.
+ * On the cheaper effects tier (fx-lite: no GPU or a slow device) the same signature runs as a short slide and
+ * fade of the page snapshot only: no clipping, ribbons, dimming filter or nav slide, so the compositor does the work.
  */
 (() => {
 const html = document.documentElement;
@@ -125,6 +127,19 @@ addEventListener('pagereveal', (e) => {
   const topIn = dir < 0 || !!S.bloom; // going back, the page you return to wipes in over the other
   html.classList.add('vt-wipe', topIn ? 'vt-new-top' : 'vt-old-top');
   html.style.setProperty('--e-dir', String(dir));
+  if (html.classList.contains('fx-lite')) {
+    vt.ready.then(() => {
+      const q0 = topIn ? 1 : 0, q1 = topIn ? 0 : 1, t0 = S.top(q0, dir), t1 = S.top(q1, dir);
+      html.animate([{ transform: tf(t0), transformOrigin: t0.o || '50% 50%', opacity: 1 - q0 }, { transform: tf(t1), transformOrigin: t1.o || '50% 50%', opacity: 1 - q1 }],
+        { duration: 560, easing: 'cubic-bezier(.76, 0, .24, 1)', fill: 'both', pseudoElement: topIn ? '::view-transition-new(root)' : '::view-transition-old(root)' });
+    }).catch(() => undefined);
+    vt.finished.catch(() => undefined).finally(() => {
+      html.classList.remove('vt-wipe', 'vt-new-top', 'vt-old-top');
+      setTimeout(() => html.classList.add('entered'), 500);
+    });
+    return;
+  }
+  html.classList.add('vt-ribs');
   const ribs = Array.from(document.querySelectorAll('.nk-rib'));
   ribs.forEach((r, i) => { r.style.background = S.rib[i][0]; });
   slidePill(from, to);
@@ -148,7 +163,7 @@ addEventListener('pagereveal', (e) => {
   }).catch(() => undefined);
 
   vt.finished.catch(() => undefined).finally(() => {
-    html.classList.remove('vt-wipe', 'vt-new-top', 'vt-old-top');
+    html.classList.remove('vt-wipe', 'vt-new-top', 'vt-old-top', 'vt-ribs');
     // the page entrance (site.css, html:not(.entered)) runs longer after a wipe; end it once it has played
     setTimeout(() => html.classList.add('entered'), 700);
   });
