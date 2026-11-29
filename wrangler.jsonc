@@ -4,6 +4,8 @@
 {
   "name": "nassukatou-site",
   "compatibility_date": "2026-11-28",
-  "assets": { "directory": "./dist/client" },
+  // Serve /works from works/index.html without redirecting to /works/, so page links never redirect
+  // (a redirect would cancel the page-change wipe).
+  "assets": { "directory": "./dist/client", "html_handling": "drop-trailing-slash" },
   "previews": {}
 }
