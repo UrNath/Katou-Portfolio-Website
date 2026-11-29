@@ -1,0 +1,9 @@
+// Cloudflare Worker for the public site: static assets only (free tier, no server code, no bindings).
+// Production builds pass the same settings as flags; preview builds (`npx wrangler preview`) need this file,
+// including the `previews` block, which can stay empty.
+{
+  "name": "nassukatou-site",
+  "compatibility_date": "2026-11-28",
+  "assets": { "directory": "./dist/client" },
+  "previews": {}
+}

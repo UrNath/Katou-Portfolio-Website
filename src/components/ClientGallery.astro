@@ -217,6 +217,32 @@ const socialLabel = { youtube: 'YouTube', discord: 'Discord', tiktok: 'TikTok' }
     }
     paint();
 
+    // Used by the client pick (src/lib/client-pick.ts): the client list, an instant switch with no cut-in,
+    // a copy of a client's stage background without the character, the stage box, and the art on screen.
+    window.nkClients = {
+      list: clients.map((client) => {
+        const css = (name: string) => client.style.getPropertyValue(name).trim();
+        return { name: client.getAttribute('aria-label') ?? '', pal: { slab: css('--panel'), deep: css('--deep'), acc: css('--accent'), rim: css('--rim') }, skins: [{ art: client.dataset.cutArt ?? null }] };
+      }),
+      show(index: number) {
+        clients.forEach((client, k) => { client.hidden = k !== index; });
+        current = index;
+        paint();
+      },
+      current: () => current,
+      stageCopy(index: number) {
+        const copy = clients[index].querySelector('.stage')!.cloneNode(true) as HTMLElement;
+        copy.querySelectorAll('.char').forEach((char) => char.remove());
+        const wrap = document.createElement('div');
+        wrap.className = 'cp-stage';
+        wrap.setAttribute('style', clients[index].getAttribute('style') ?? '');
+        wrap.append(copy);
+        return wrap;
+      },
+      stageRect: () => stage.getBoundingClientRect(),
+      art: () => clients[current].querySelector<HTMLImageElement>('.char:not([hidden]) .char-art'),
+    };
+
     // ---- Client switch: info leaves, a slanted band crosses the stage, and the
     // next client arrives behind it with its diamonds dealt back in order. ----
     function go(index: number) {
@@ -224,6 +250,7 @@ const socialLabel = { youtube: 'YouTube', discord: 'Discord', tiktok: 'TikTok' }
       if (target === current) return;
       if (busy) { pending = target; return; }
       busy = true;
+      document.documentElement.classList.remove('cp-landed');
       const from = clients[current];
       const to = clients[target];
       const forward = target > current !== (Math.abs(target - current) === clients.length - 1 && clients.length > 2);

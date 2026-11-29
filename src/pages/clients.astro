@@ -2,6 +2,7 @@
 import Site from '../layouts/Site.astro';
 import ClientGallery from '../components/ClientGallery.astro';
 import '../styles/skin.css';
+import '../styles/client-pick.css';
 import { creators } from '../data/tags';
 import { hasProfile, hiddenOnClientsPage, profileFor } from '../data/clients';
 import { loadClips } from '../lib/clips';
@@ -29,5 +30,21 @@ const clients = creators
   });
 ---
 <Site title="Meet the Clients" page="clients" bodyClass="clean-portfolio immersive-clients">
+  <script is:inline slot="head">
+    // Every visit opens on the client pick (src/lib/client-pick.ts): cover the page before first paint.
+    // If the pick script never starts, the page shows after a few seconds anyway.
+    (function () {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var h = document.documentElement;
+      h.classList.add('cp-on', 'cp-still');
+      setTimeout(function () { if (!window.nkPick) h.classList.remove('cp-on', 'cp-still'); }, 5000);
+    })();
+  </script>
   <ClientGallery clients={clients} />
+  <div class="cpick" id="cpick" role="group" aria-label="Choose a client"></div>
+  <div class="cpick-top" id="cpick-top" aria-hidden="true"></div>
 </Site>
+
+<script>
+  import '../lib/client-pick';
+</script>

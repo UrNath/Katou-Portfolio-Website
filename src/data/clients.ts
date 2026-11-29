@@ -91,7 +91,8 @@ export const clientProfiles: Record<string, ClientProfile> = {
         id: 'default',
         label: 'Default',
         note: 'Current model',
-        art: { src: '/clients/chiseyi-model.webp', width: 900, height: 1148, height_pct: 92, bottom_pct: 0, right_pct: 6, eyes: { x: 49.3, y: 26, w: .27 }, fadeFoot: true },
+        // Chest-level art on the same 916x991 framing and placement as Pidgeira's, so both show at the same scale.
+        art: { src: '/clients/chiseyi-chest.webp', width: 916, height: 991, height_pct: 90, bottom_pct: -3, right_pct: 3, eyes: { x: 50, y: 42.3, w: .21 } },
       },
     ],
   },
