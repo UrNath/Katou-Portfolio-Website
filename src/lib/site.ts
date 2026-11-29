@@ -37,7 +37,8 @@ if (subLinks.length && 'IntersectionObserver' in window) {
 }
 
 /* ---------- page entrance is CSS-only (site.css); this just ends it so later show/hide toggles never replay it ---------- */
-setTimeout(() => root.classList.add('entered'), 1000);
+// After a page wipe, src/lib/page-wipe.js ends it once the longer entrance has played.
+setTimeout(() => { if (!root.classList.contains('vt-wipe')) root.classList.add('entered'); }, 1000);
 
 /* ---------- animate on scroll (opt-in, so content shows without scripting) ---------- */
 const AOS = ['.feat .wrap > div:first-child', '.carousel', '.feat-cta', '.about .vid', '.about .wrap > div:last-child > *', '.cta-band .wrap > *',

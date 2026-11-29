@@ -17,6 +17,8 @@ import nameUrl from '@fontsource/barlow-condensed/files/barlow-condensed-latin-9
 import bodyUrl from '@fontsource/barlow/files/barlow-latin-400-normal.woff2?url';
 import uiUrl from '@fontsource/chakra-petch/files/chakra-petch-latin-700-normal.woff2?url';
 import BrandIcon from '../components/BrandIcon.astro';
+// Per-page wipes: inlined in <head> so it is listening before the arriving page's first frame.
+import pageWipe from '../lib/page-wipe.js?raw';
 import { site, socials } from '../data/site';
 import { loadServicePrices } from '../lib/services';
 
@@ -69,8 +71,13 @@ const mailIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
         if (lite) root.classList.add('fx-lite');
       })();
     </script>
+    <!-- Hold the first frame until the page is parsed, so the page wipe can see the nav and ribbons. -->
+    <link rel="expect" href="#site-end" blocking="render" />
+    <script is:inline set:html={pageWipe}></script>
   </head>
   <body class={bodyClass}>
+    <div class="nk-rib" style="view-transition-name: nk-rib1" aria-hidden="true"></div>
+    <div class="nk-rib" style="view-transition-name: nk-rib2" aria-hidden="true"></div>
     <div class="site" id="site" data-page={page}>
       <header class="bar">
         <div class="wrap bar-main">
@@ -138,6 +145,7 @@ const mailIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
           </div>
         </div>
       </dialog>
+      <span id="site-end" hidden></span>
     </div>
 
     <script>

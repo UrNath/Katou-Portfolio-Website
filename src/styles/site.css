@@ -136,8 +136,29 @@ h1, h2, h3 { text-wrap: balance; }
 @keyframes vt-out { to { opacity: 0; } }
 @keyframes vt-in { from { opacity: 0; } }
 .site { --e-ease: cubic-bezier(.16, 1, .3, 1); --e-dur: .4s; --e-big: .64s; --e-step: 35ms; }
-@keyframes enter { from { opacity: 0; transform: translate3d(0, 4%, 0) scale(.96); } }
-@keyframes enter-big { from { opacity: 0; transform: translate3d(0, 6%, 0) scale(.94); } }
+@keyframes enter { from { opacity: 0; transform: var(--e-from, translate3d(0, 4%, 0) scale(.96)); } }
+@keyframes enter-big { from { opacity: 0; transform: var(--e-from-big, translate3d(0, 6%, 0) scale(.94)); } }
+/* Each page's entrance follows its page wipe (src/lib/page-wipe.js). Uniform scale only. --e-dir is -1 when coming back. */
+.site[data-page="home"] { --e-from: translate3d(calc(var(--e-dir, 1) * 7%), 1%, 0) scale(.94); --e-from-big: translate3d(calc(var(--e-dir, 1) * 10%), 3%, 0) scale(.9); }
+.site[data-page="works"] { --e-from: translate3d(0, calc(var(--e-dir, 1) * 12%), 0) scale(.92); --e-from-big: translate3d(0, calc(var(--e-dir, 1) * 16%), 0) scale(.88); }
+.site[data-page="pricing"] { --e-from: scale(.86); --e-from-big: scale(.8); }
+.site[data-page="terms"] { --e-from: translate3d(0, calc(var(--e-dir, 1) * 3%), 0) scale(.9); --e-from-big: translate3d(0, calc(var(--e-dir, 1) * 4%), 0) scale(.86); }
+.site[data-page="contact"] { --e-from: translate3d(8%, -8%, 0) scale(.88); --e-from-big: translate3d(12%, -12%, 0) scale(.82); }
+/* After a page wipe the entrance is slower and starts a little later, so it lands as the wipe opens. */
+html.vt-wipe .site { --e-dur: .85s; --e-big: 1.05s; --e-step: 70ms; }
+html.vt-wipe .page > :first-child { --e-base: .22s; }
+
+/* ---------- per-page wipes (src/lib/page-wipe.js drives these snapshots) ---------- */
+.nk-rib { position: fixed; inset: 0; z-index: 0; pointer-events: none; display: none; }
+html.vt-wipe .nk-rib { display: block; }
+::view-transition-group(nk-rib1), ::view-transition-group(nk-rib2), ::view-transition-new(nk-rib1), ::view-transition-new(nk-rib2) { animation: none; }
+html.vt-wipe::view-transition-old(root), html.vt-wipe::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html.vt-old-top::view-transition-old(root) { z-index: 1; }
+/* the nav highlight slides to the new item, then hands back to the item's own highlight */
+.nav { position: relative; }
+.nav-slide { position: absolute; top: 12px; bottom: 12px; background: var(--signal); transform: skewX(-18deg); z-index: -1; pointer-events: none; }
+html.vt-pill .nav a[aria-current="page"]::before { opacity: 0; }
+html.vt-pill:not(.vt-pill-on) .nav a[aria-current="page"] { color: var(--mute); }
 /* Later sections start a touch after the first screen. */
 .page > :nth-child(2) { --e-base: .06s; }
 .page > :nth-child(n+3) { --e-base: .12s; }
