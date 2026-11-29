@@ -46,6 +46,9 @@ const mailIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <!-- Page-change transition opt-in, declared before anything else. The arriving page re-checks it while it loads;
+         if that happens before the main stylesheet applies, the browser drops the transition (seen on heavier pages like Home). -->
+    <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#0e1015" />

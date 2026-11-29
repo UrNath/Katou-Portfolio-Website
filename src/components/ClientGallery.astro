@@ -257,7 +257,8 @@ const socialLabel = { youtube: 'YouTube', discord: 'Discord', tiktok: 'TikTok' }
       stage.dataset.dir = forward ? 'next' : 'prev';
       disarm();
       if (from.contains(document.activeElement)) picks[target]?.focus({ preventScroll: true });
-      const simple = reduced.matches;
+      // reduced motion and the cheaper effects tier (fx-lite) switch with a plain fade instead of the cut-in bands
+      const simple = reduced.matches || document.documentElement.classList.contains('fx-lite');
       const leave = simple ? SWITCH.reducedLeave : SWITCH.leave;
       const enter = simple ? SWITCH.reducedEnter : SWITCH.enter;
       from.classList.add('is-leaving');
@@ -541,23 +542,36 @@ const socialLabel = { youtube: 'YouTube', discord: 'Discord', tiktok: 'TikTok' }
     const neutral = () => { pointerX = pointerY = 0; };
     stage.addEventListener('pointerleave', neutral);
     window.addEventListener('blur', neutral);
+    // Only the active client's two depth layers move, by transform, so each frame is a cheap composite instead of
+    // a style update for the whole roster. It pauses while the client pick covers the page, and the cheaper
+    // effects tier (fx-lite) keeps the model still.
+    const html = document.documentElement;
+    const still = () => reduced.matches || html.classList.contains('fx-lite');
+    const depths = () => {
+      const active = clients[current];
+      return { char: active.querySelector<HTMLElement>('.char:not([hidden]) .character-depth'), bg: active.querySelector<HTMLElement>('.art-depth') };
+    };
     function drift(now: number) {
+      frame = requestAnimationFrame(drift);
+      if (html.classList.contains('cp-on')) { last = now; return; }
       const blend = 1 - Math.exp(-(now - last) / 130);
       last = now;
       smoothX += (pointerX - smoothX) * blend;
       smoothY += (pointerY - smoothY) * blend;
-      const seconds = (now - origin) / 1000;
-      stage.style.setProperty('--pointer-x', `${(smoothX * 18).toFixed(2)}px`);
-      stage.style.setProperty('--pointer-y', `${(smoothY * 12).toFixed(2)}px`);
-      stage.style.setProperty('--float', `${(Math.sin(seconds * Math.PI / 3) * 7).toFixed(2)}px`);
-      frame = requestAnimationFrame(drift);
+      const x = smoothX * 18, y = smoothY * 12, float = Math.sin((now - origin) / 1000 * Math.PI / 3) * 7;
+      const { char, bg } = depths();
+      if (char) char.style.transform = `translate(${x.toFixed(2)}px, ${(y + float).toFixed(2)}px)`;
+      if (bg) bg.style.transform = `translate(${(x * -.4).toFixed(2)}px, ${(y * -.4 + float * -.35).toFixed(2)}px)`;
     }
     function motion() {
       cancelAnimationFrame(frame);
-      ['--pointer-x', '--pointer-y', '--float'].forEach((name) => stage.style.removeProperty(name));
-      if (!reduced.matches) frame = requestAnimationFrame(drift);
+      frame = 0;
+      stage.querySelectorAll<HTMLElement>('.character-depth, .art-depth').forEach((el) => { el.style.transform = ''; });
+      if (!still()) frame = requestAnimationFrame(drift);
     }
     reduced.addEventListener('change', motion);
+    // the tier can switch on mid-visit (the client pick does this when frames drop)
+    new MutationObserver(() => { if (still() === (frame !== 0)) motion(); }).observe(html, { attributes: true, attributeFilter: ['class'] });
     document.addEventListener('visibilitychange', () => { if (document.hidden) cancelAnimationFrame(frame); else motion(); });
     motion();
 

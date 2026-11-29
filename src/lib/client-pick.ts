@@ -48,6 +48,9 @@ const hexA = (hex: string, a: number) => { const n = parseInt(hex.slice(1), 16);
 const EDGE = ['#c6f432', '#8fc8ff', '#f3c443'];
 // Cheaper effects tier (no GPU, weak CPU, or slow frames seen): see Site.astro and the frame check in arrive().
 const lite = () => html.classList.contains('fx-lite');
+// Touch screens: a tap only selects a card; the Select button confirms (no instant jump on one tap).
+const touchUI = () => matchMedia('(hover: none), (pointer: coarse)').matches;
+const SELECT_SPACE = 92; // room kept free under the cards for the Select button on touch screens
 const NS = 'http://www.w3.org/2000/svg';
 
 if (api && ov && top && !reduced) init(api, ov, top);
@@ -98,6 +101,9 @@ function init(api: NonNullable<Window['nkClients']>, ov: HTMLElement, top: HTMLE
   const BARS = sv('g', clipG);
   const STAR = 'M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z';
   const SPK = ['#eef1f6', '#c6f432', '#f3c443', '#eef1f6', '#8fc8ff', '#c6f432', '#f3c443', '#eef1f6'].map((c) => { const g = sv('g', tops, { opacity: '0', class: 'cp-spk' }); sv('path', g, { d: STAR, fill: c, transform: 'translate(-12,-12)' }); return g; });
+  // Select button (touch screens only, appears once a card has been tapped)
+  const selectBtn = el('button', 'cp-select', ov) as HTMLButtonElement;
+  selectBtn.type = 'button'; selectBtn.textContent = 'Select'; selectBtn.tabIndex = -1;
   // the model that slides between card and page lives above the overlay
   top.innerHTML = '';
   const flyW = el('div', 'cp-flyw', top); const FLY = el('img', 'cp-fly', flyW) as HTMLImageElement; FLY.alt = '';
@@ -119,14 +125,15 @@ function init(api: NonNullable<Window['nkClients']>, ov: HTMLElement, top: HTMLE
     ov.style.top = top.style.top = `${barh}px`;
     W = document.documentElement.clientWidth; H = innerHeight - barh;
     stacked = W < 760 || W < H * .95;
+    const HC = touchUI() ? H - SELECT_SPACE : H; // height the cards are laid out in
     if (!stacked) {
-      CH = Math.min(H * .79, W * .92 / (N * .725 * 1.6 - .725 * .6 + 2 * TN));
+      CH = Math.min(HC * .79, W * .92 / (N * .725 * 1.6 - .725 * .6 + 2 * TN));
       CW = CH * .725;
-      CX = list.map((_, k) => W / 2 + (k - (N - 1) / 2) * CW * 1.6); CY = list.map(() => H / 2);
+      CX = list.map((_, k) => W / 2 + (k - (N - 1) / 2) * CW * 1.6); CY = list.map(() => HC / 2);
     } else {
-      CH = Math.min(H * .86 / (N * 1.12 - .12), (W * .86) / (1.25 + 2 * TN));
+      CH = Math.min(HC * .86 / (N * 1.12 - .12), (W * .86) / (1.25 + 2 * TN));
       CW = Math.min(W * .86 - 2 * TN * CH, CH * 1.25);
-      CX = list.map(() => W / 2); CY = list.map((_, k) => H / 2 + (k - (N - 1) / 2) * CH * 1.12);
+      CX = list.map(() => W / 2); CY = list.map((_, k) => HC / 2 + (k - (N - 1) / 2) * CH * 1.12);
     }
     FULL = { w: W + TN * (H + 60) + 120, h: H + 60 };
     ov.style.setProperty('--ch', `${CH}px`); ov.style.setProperty('--edge-h', `${Math.max(3, CH * .0087).toFixed(1)}px`);
@@ -242,6 +249,7 @@ function init(api: NonNullable<Window['nkClients']>, ov: HTMLElement, top: HTMLE
     HF.forEach((h) => { h.setAttribute('opacity', '0'); h.setAttribute('stroke-dashoffset', HPER.toFixed(1)); });
     cards.forEach((c, k) => { card(k, 0, 0, 1, 1, 0); c.edge.style.opacity = ''; models[k].nm.classList.remove('on'); models[k].w.style.visibility = ''; });
     flyW.style.visibility = 'hidden'; hole(null);
+    selectBtn.classList.remove('on'); selectBtn.tabIndex = -1;
   }
 
   /* ---------- state ---------- */
@@ -263,6 +271,7 @@ function init(api: NonNullable<Window['nkClients']>, ov: HTMLElement, top: HTMLE
     const TP = 640; // the roster has landed: the timeline holds here
     const choose = (k: number) => {
       if (picked) return; picked = true; PICK = null; ov.classList.remove('picking');
+      selectBtn.classList.remove('on'); selectBtn.tabIndex = -1;
       SEL = k; pal = list[k].pal; ccp.setAttribute('points', pts(pg(CX[k], CY[k], CW, CH)));
       snap = hs.map((h) => ({ ...h })); tc = performance.now() - t0;
       FLY.src = models[k].img.src;
@@ -382,11 +391,27 @@ function init(api: NonNullable<Window['nkClients']>, ov: HTMLElement, top: HTMLE
   }
 
   /* ---------- input ---------- */
+  let lastPointer = '';
   cards.forEach((c, k) => {
+    c.b.addEventListener('pointerdown', (e) => { lastPointer = e.pointerType; });
     c.b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') PICK?.hover(k); });
     c.b.addEventListener('focus', () => PICK?.hover(k));
-    c.b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); PICK?.hover(k); PICK?.choose(k); });
+    c.b.addEventListener('click', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      if (!PICK) return;
+      const touch = lastPointer === 'touch' || (lastPointer === '' && touchUI());
+      lastPointer = '';
+      // touch: the first tap selects (a second tap on the same card, or Select, confirms); mouse picks at once
+      if (touch && !(selectBtn.classList.contains('on') && PICK.hv() === k)) {
+        PICK.hover(k);
+        selectBtn.setAttribute('aria-label', `Select ${list[k].name}`);
+        selectBtn.classList.add('on'); selectBtn.tabIndex = 0;
+        return;
+      }
+      PICK.hover(k); PICK.choose(k);
+    });
   });
+  selectBtn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); if (PICK) PICK.choose(PICK.hv()); });
   // while the roster waits, arrows move the highlight and Enter picks; the page's own arrow switching is held back
   addEventListener('keydown', (e) => {
     if (!running) return;
