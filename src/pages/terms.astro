@@ -13,7 +13,7 @@ import { termsSections } from '../data/terms';
         <div class="tm-head"><h2>Before we begin.</h2><p>How an edit or a site is commissioned, revised, and delivered.</p><span class="ui">Terms updated {status.termsUpdated}</span></div>
         <div class="acc">
           {termsSections.map((section, i) => (
-            <details id={`term-${section.id}`} open={i === 0}>
+            <details id={`term-${section.id}`}>
               <summary><span class="idx"><span>{String(i + 1).padStart(2, '0')}</span></span>{section.title}<i class="chev" aria-hidden="true"></i></summary>
               <div class="body"><div class="inner">{section.paragraphs.map((p) => <p>{p}</p>)}</div></div>
             </details>
@@ -51,4 +51,15 @@ import { termsSections } from '../data/terms';
   const id = location.hash.slice(1).replace(/^term-/, '');
   const hit = id ? document.getElementById(`term-${id}`) : null;
   if (hit instanceof HTMLDetailsElement) { hit.open = true; hit.scrollIntoView(); }
+  // Every term starts closed. Once the page change has finished, the first one opens by itself with the usual
+  // animation (a link to a specific term opens that one instead, and so does anything the visitor opened first).
+  else {
+    const openFirst = () => { if (!items.some((d) => d.open || d.dataset.busy)) items[0]?.querySelector('summary')?.click(); };
+    addEventListener('pagereveal', (e) => {
+      const vt = e.viewTransition;
+      if (vt) vt.finished.catch(() => undefined).finally(() => setTimeout(openFirst, 150));
+      else setTimeout(openFirst, 350);
+    }, { once: true });
+    setTimeout(openFirst, 2600); // in case the page was shown before this script ran
+  }
 </script>
