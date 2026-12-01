@@ -69,6 +69,22 @@ const mailIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
     <title>{pageTitle}</title>
     <slot name="head" />
     <script is:inline>
+      // Page scale: the layouts were made for a 125% zoom of a window at least 1229 x 584 zoomed px. Smaller windows get
+      // a smaller zoom (never below 1) so they show the same amount of page instead of a cut-off, oversized one.
+      (function () {
+        var root = document.documentElement;
+        function fit() {
+          var s = Math.round(Math.max(1, Math.min(1.25, innerWidth / 1229, innerHeight / 584)) * 100) / 100;
+          root.style.setProperty('--ui-scale', String(s));
+          // Works content: on a short window it shrinks (down to 80%) so the Shorts and Long Form rows keep the share of the
+          // screen they have at 1536 x 730. The navbar keeps the page scale.
+          root.style.setProperty('--works-fit', String(Math.round(Math.max(.8, Math.min(1, (innerHeight * .963 - 65 * s) / 622)) * 100) / 100));
+        }
+        fit();
+        addEventListener('resize', fit);
+      })();
+    </script>
+    <script is:inline>
       // Effects tier: old or busy devices get "fx-lite" (same layout and motion, cheaper paint).
       (function () {
         var root = document.documentElement, n = navigator;
