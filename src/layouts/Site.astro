@@ -14,6 +14,7 @@ import '@fontsource/chakra-petch/latin-600.css';
 import '@fontsource/chakra-petch/latin-700.css';
 import '../styles/site.css';
 import nameUrl from '@fontsource/barlow-condensed/files/barlow-condensed-latin-900-italic.woff2?url';
+import navUrl from '@fontsource/barlow-condensed/files/barlow-condensed-latin-800-italic.woff2?url';
 import bodyUrl from '@fontsource/barlow/files/barlow-latin-400-normal.woff2?url';
 import uiUrl from '@fontsource/chakra-petch/files/chakra-petch-latin-700-normal.woff2?url';
 import BrandIcon from '../components/BrandIcon.astro';
@@ -61,6 +62,8 @@ const mailIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href={nameUrl} as="font" type="font/woff2" crossorigin />
+    <!-- The navbar face. Its highlight is measured on the first frame of a page change, so it has to be there. -->
+    <link rel="preload" href={navUrl} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={bodyUrl} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={uiUrl} as="font" type="font/woff2" crossorigin />
     <title>{pageTitle}</title>

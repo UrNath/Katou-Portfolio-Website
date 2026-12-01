@@ -128,7 +128,8 @@ h1, h2, h3 { text-wrap: balance; }
    There is no script in the way, so a slow or blocked script can never leave a page hidden. */
 @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
 .bar { view-transition-name: site-bar; }
-::view-transition-group(site-bar) { animation: none; }
+/* The navbar is its own layer above every other one, so no page change, wipe or ribbon ever covers it. */
+::view-transition-group(site-bar) { animation: none; z-index: 10; }
 ::view-transition-old(site-bar) { display: none; }
 ::view-transition-new(site-bar) { animation: none; }
 ::view-transition-old(root) { animation: vt-out .14s ease-in both; }
@@ -145,10 +146,11 @@ h1, h2, h3 { text-wrap: balance; }
 .site[data-page="terms"] { --e-from: translate3d(0, calc(var(--e-dir, 1) * 3%), 0) scale(.9); --e-from-big: translate3d(0, calc(var(--e-dir, 1) * 4%), 0) scale(.86); }
 .site[data-page="contact"] { --e-from: translate3d(8%, -8%, 0) scale(.88); --e-from-big: translate3d(12%, -12%, 0) scale(.82); }
 /* After a page wipe the entrance is slower and starts a little later, so it lands as the wipe opens. */
-html.vt-wipe .site { --e-dur: .85s; --e-big: 1.05s; --e-step: 70ms; }
+/* (vt-enter stays on after the wipe: changing these while the entrance runs would make it jump to the end.) */
+html.vt-enter .site { --e-dur: .85s; --e-big: 1.05s; --e-step: 70ms; }
 /* cheaper tier: the wipe is shorter, so the entrance is too */
-html.fx-lite.vt-wipe .site { --e-dur: .5s; --e-big: .6s; --e-step: 40ms; }
-html.vt-wipe .page > :first-child { --e-base: .22s; }
+html.fx-lite.vt-enter .site { --e-dur: .5s; --e-big: .6s; --e-step: 40ms; }
+html.vt-enter .page > :first-child { --e-base: .22s; }
 
 /* ---------- per-page wipes (src/lib/page-wipe.js drives these snapshots) ---------- */
 .nk-rib { position: fixed; inset: 0; z-index: 0; pointer-events: none; display: none; }
@@ -156,11 +158,14 @@ html.vt-ribs .nk-rib { display: block; }
 ::view-transition-group(nk-rib1), ::view-transition-group(nk-rib2), ::view-transition-new(nk-rib1), ::view-transition-new(nk-rib2) { animation: none; }
 html.vt-wipe::view-transition-old(root), html.vt-wipe::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 html.vt-old-top::view-transition-old(root) { z-index: 1; }
+/* While a transition runs (page change, or the Works profile morph) the navbar is solid: its snapshot has no backdrop blur,
+   so a see-through bar would show what moves behind it. !important beats the Clients page's own bar colour. */
+html:is(.vt-live, .vt-works) .bar { background: rgb(10 11 15) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 /* the nav highlight slides to the new item, then hands back to the item's own highlight */
 .nav { position: relative; }
-.nav-slide { position: absolute; top: 12px; bottom: 12px; background: var(--signal); transform: skewX(-18deg); z-index: -1; pointer-events: none; }
+.nav-slide { position: absolute; left: 0; top: 12px; bottom: 12px; background: var(--signal); z-index: -1; pointer-events: none; will-change: transform; }
 html.vt-pill .nav a[aria-current="page"]::before { opacity: 0; }
-html.vt-pill:not(.vt-pill-on) .nav a[aria-current="page"] { color: var(--mute); }
+html.vt-pill .nav a[aria-current="page"] { color: var(--mute); }
 /* Later sections start a touch after the first screen. */
 .page > :nth-child(2) { --e-base: .06s; }
 .page > :nth-child(n+3) { --e-base: .12s; }
@@ -376,8 +381,8 @@ html:not(.entered) .hero-copy .name span { animation: katou-in var(--e-big) var(
 .about { display: flex; flex-direction: column; justify-content: center; min-height: calc(100 * var(--u-vh) - var(--barh, 65px) + 2px); min-height: calc(var(--vh) - var(--barh, 65px) + 2px); }
 .about .wrap { display: grid; gap: 34px; padding-block: 64px; }
 /* Taller windows: the About content steps up (on top of the site scale) so it fills the screen. */
-@media (min-width: 1130px) and (min-height: 880px) { .about .wrap { zoom: 1.15; } }
-@media (min-width: 1130px) and (min-height: 980px) { .about .wrap { zoom: 1.3; } }
+@media (min-width: 1245px) and (min-height: 880px) { .about .wrap { zoom: 1.15; } }
+@media (min-width: 1245px) and (min-height: 980px) { .about .wrap { zoom: 1.3; } }
 @container site (min-width: 900px) {
   .about .wrap { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; }
 }
@@ -595,15 +600,17 @@ html:not(.entered) .hero-copy .name span { animation: katou-in var(--e-big) var(
    --ui-scale is the 125% browser-zoom look, applied as CSS zoom on the main layout (the site is built in px, so one
    factor scales text, icons, buttons, cards and spacing together). Viewport units are divided by the scale (--u-*)
    so "one screen" still means one screen. Phones and small tablets stay at 1. Works scales with the window height
-   so its Shorts row and the Long Form Videos heading stay in the same view (content only, never the navbar). */
+   so its Shorts row and the Long Form Videos heading stay in the same view (content only, never the navbar).
+   The zoom starts at 1245px: the nav tabs need 980px of zoomed width (1225px) plus the scrollbar, so starting it
+   any earlier swaps the tabs for the menu button on windows just past the cutoff. */
 .site { --ui-scale: 1; --works-scale: 1; }
-@media (min-width: 1130px) {
+@media (min-width: 1245px) {
   .site { --ui-scale: 1.25; }
   .site { --works-scale: 1; }
 }
-@media (min-width: 1130px) and (min-height: 930px) { .site { --works-scale: 1.05; } }
-@media (min-width: 1130px) and (min-height: 1010px) { .site { --works-scale: 1.15; } }
-@media (min-width: 1130px) and (min-height: 1112px) { .site { --works-scale: 1.25; } }
+@media (min-width: 1245px) and (min-height: 930px) { .site { --works-scale: 1.05; } }
+@media (min-width: 1245px) and (min-height: 1010px) { .site { --works-scale: 1.15; } }
+@media (min-width: 1245px) and (min-height: 1112px) { .site { --works-scale: 1.25; } }
 .site { zoom: var(--ui-scale); --u-vw: calc(1vw / var(--ui-scale)); --u-vh: calc(1vh / var(--ui-scale)); --u-svh: calc(1svh / var(--ui-scale)); --u-dvh: calc(1dvh / var(--ui-scale)); }
 /* Works sizes its content by window height, but the header keeps the site scale so the navbar is identical on every page. */
 .site[data-page="works"] > main.page { zoom: calc(var(--works-scale) / var(--ui-scale)); }

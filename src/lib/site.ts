@@ -38,13 +38,14 @@ if (subLinks.length && 'IntersectionObserver' in window) {
 
 /* ---------- page entrance is CSS-only (site.css); this just ends it so later show/hide toggles never replay it ---------- */
 // After a page wipe, src/lib/page-wipe.js ends it once the longer entrance has played.
-setTimeout(() => { if (!root.classList.contains('vt-wipe')) root.classList.add('entered'); }, 1000);
+setTimeout(() => { if (!root.classList.contains('vt-enter')) root.classList.add('entered'); }, 1000);
 
 /* ---------- animate on scroll (opt-in, so content shows without scripting) ---------- */
 const AOS = ['.feat .wrap > div:first-child', '.carousel', '.feat-cta', '.about .vid', '.about .wrap > div:last-child > *', '.cta-band .wrap > *',
   '#p-works .row-head', '.svc-head', '.pkg', '.ed-side > *', '.steps li', '.tier', '.svc-sec .notes',
-  '.dc-card', '.write', '.mailrow', '.form', '.tm-head > *', '.acc details'];
-// The footer is not revealed on scroll: on short pages it sits in the observer's bottom dead zone and would stay hidden.
+  '.dc-card', '.write', '.form', '.tm-head > *', '.acc details'];
+// The footer and the Contact email row are not revealed on scroll: on pages that fit one screen they can sit in the
+// observer's bottom dead zone and would stay hidden.
 if ('IntersectionObserver' in window && !reduced()) {
   const io = new IntersectionObserver((entries) => entries.forEach((e) => {
     if (!e.isIntersecting) return;
