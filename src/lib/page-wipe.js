@@ -156,7 +156,37 @@ function reset() {
   current += 1;
   if (endPill) endPill();
   endPill = null;
-  html.classList.remove('vt-live', 'vt-wipe', 'vt-new-top', 'vt-old-top', 'vt-ribs', 'vt-pill');
+  const stale = document.getElementById('nk-ghost'); if (stale) stale.remove();
+  html.classList.remove('vt-live', 'vt-wipe', 'vt-new-top', 'vt-old-top', 'vt-ribs', 'vt-pill', 'vt-ghost');
+}
+
+/* ---------- leaving Clients: its backdrop keeps running while the wipe moves it ----------
+   The old page of a page change is only ever a still picture, so a moving backdrop would freeze. Instead the new page
+   carries a live copy of the Clients backdrop (panel and speed lines, from the state client-pick.ts saved as it left),
+   and the wipe moves that copy in the old page's place. */
+function makeGhost() {
+  let st = null;
+  try { st = JSON.parse(sessionStorage.getItem('nk-ghost') || 'null'); sessionStorage.removeItem('nk-ghost'); } catch (err) { st = null; }
+  if (!st || !st.lines || Date.now() - st.ts > 6000) return false;
+  const NS = 'http://www.w3.org/2000/svg';
+  const g = document.createElement('div'), panel = document.createElement('div'), svg = document.createElementNS(NS, 'svg');
+  g.id = 'nk-ghost'; g.className = 'nk-ghost'; g.setAttribute('aria-hidden', 'true'); g.style.viewTransitionName = 'nk-ghost';
+  panel.className = 'nk-ghost-panel'; panel.style.cssText = `top:${st.top}px;width:${st.W}px;height:${st.H}px`;
+  svg.setAttribute('width', st.W); svg.setAttribute('height', st.H);
+  const rects = st.lines.map((l) => {
+    const r = document.createElementNS(NS, 'rect');
+    r.setAttribute('y', (l.y * st.H).toFixed(0)); r.setAttribute('width', l.len.toFixed(0)); r.setAttribute('height', l.w.toFixed(1));
+    r.setAttribute('fill', l.c); r.setAttribute('opacity', l.a.toFixed(2)); svg.append(r); return r;
+  });
+  panel.append(svg); g.append(panel); document.body.append(g);
+  const step = () => {
+    if (!g.isConnected) return;
+    const t = st.t + (Date.now() - st.ts); // the same clock the lines were on when the page was left
+    rects.forEach((r, i) => { const l = st.lines[i]; r.setAttribute('x', (((l.o * st.W + t * l.v) % (st.W + l.len * 2)) - l.len).toFixed(0)); });
+    requestAnimationFrame(step);
+  };
+  step();
+  return true;
 }
 
 /* ---------- arrival ---------- */
@@ -172,12 +202,19 @@ addEventListener('pageswap', (e) => { if (e.viewTransition) try { sessionStorage
 addEventListener('pagereveal', (e) => {
   const vt = e.viewTransition;
   reset();
+  // Other scripts (the Clients roster) wait on this so their own intro starts once the page change is over, not under it.
+  window.nkRevealed = true;
+  // nkArrival: the moment those scripts may start, a little after the change has begun (nkLead, set below), so what
+  // they play overlaps the end of the wipe instead of waiting for it to finish.
+  window.nkLead = 0;
+  window.nkArrival = vt ? vt.ready.then(() => new Promise((go) => setTimeout(go, window.nkLead))).catch(() => undefined) : undefined;
   if (!vt) return;
   const run = current;
   html.classList.add('vt-live'); // navbar solid for the whole change (site.css)
   const done = (extra) => vt.finished.catch(() => undefined).finally(() => {
     if (run !== current) return;
-    html.classList.remove('vt-live', 'vt-wipe', 'vt-new-top', 'vt-old-top', 'vt-ribs');
+    const ghost = document.getElementById('nk-ghost'); if (ghost) ghost.remove();
+    html.classList.remove('vt-live', 'vt-wipe', 'vt-new-top', 'vt-old-top', 'vt-ribs', 'vt-ghost');
     if (extra) extra();
   });
   const to = pageOf(location.pathname), fp = fromPath(), from = fp ? pageOf(fp) : undefined;
@@ -190,6 +227,7 @@ addEventListener('pagereveal', (e) => {
   const topIn = dir < 0 || to === 'contact'; // going back (and into Contact), the arriving page wipes in over the other
   // vt-enter stays on: it times the page entrance (site.css), which outlasts the wipe and must not be retimed midway
   html.classList.add('vt-enter', 'vt-wipe', topIn ? 'vt-new-top' : 'vt-old-top');
+  window.nkLead = html.classList.contains('fx-lite') ? 620 : 800;
   html.style.setProperty('--e-dir', String(dir));
   // the page entrance runs longer after a wipe; end it once it has played
   const settle = (ms) => () => setTimeout(() => html.classList.add('entered'), ms);
@@ -222,13 +260,16 @@ addEventListener('pagereveal', (e) => {
   const colours = signatures(1, 1, { left: 0, right: 0 })[to].rib;
   ribs.forEach((r, i) => { r.style.background = colours[i]; }); // set before the ribbons are captured
   startPill(from, to, run);
+  const ghost = from === 'clients' && makeGhost(); // before the page is captured
+  if (ghost) html.classList.add('vt-ghost');
 
   vt.ready.then(() => {
     const { W, H, S, shape, frame, pivot } = layout();
     // ribbon edges, in px past the page edge: sized from the window's short side, so they match on every ratio
     const short = Math.min(W, H), lags = [0, short * .1, short * .18].map((px) => px / S.travel);
-    const topSel = topIn ? '::view-transition-new(root)' : '::view-transition-old(root)';
-    const botSel = topIn ? '::view-transition-old(root)' : '::view-transition-new(root)';
+    const oldSel = ghost ? '::view-transition-new(nk-ghost)' : '::view-transition-old(root)';
+    const topSel = topIn ? '::view-transition-new(root)' : oldSel;
+    const botSel = topIn ? oldSel : '::view-transition-new(root)';
     const top = [], bot = [], rib = [[], []];
     for (let i = 0; i <= STEPS; i++) {
       const p = easeWipe(i / STEPS), q = topIn ? 1 - p : p, r = topIn ? p : 1 - p;

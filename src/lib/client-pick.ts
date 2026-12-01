@@ -259,12 +259,16 @@ function init(api: NonNullable<Window['nkClients']>, ov: HTMLElement, top: HTMLE
   const scrollLock = (on: boolean) => html.classList.toggle('cp-lock', on);
 
   /* ---------- arriving: roster, hold, pick, open into the page ---------- */
-  function arrive() {
+  // Starts at once: the blue backdrop with its speed lines is already moving while the page change plays. The cards
+  // follow when the returned function is called (decoded models, and the page change far enough along).
+  function arrive(): () => void {
     cancelAnimationFrame(raf); running = true;
     SEL = 0; layout(); resetFx(); show(true); scrollLock(true); scrollTo(0, 0);
     html.classList.add('cp-on', 'cp-still');
     const delay = html.classList.contains('wipe-arrive') ? 420 : 60;
-    let t0 = performance.now() + delay, picked = false, tc = 0, hv = 0, swapped = false, landed = false;
+    const tArr = performance.now();
+    let sa = 0, lastF = tArr; // the speed lines' own clock, so they keep flowing from the first frame to the pick
+    let t0 = Infinity, picked = false, tc = 0, hv = 0, swapped = false, landed = false;
     let flyA: R | null = null, rest: R | null = null, pal = list[0].pal;
     const hs = list.map(() => ({ sc: 1, br: 1, bob: 0 })); let snap: typeof hs | null = null;
     const hOn = list.map(() => -1), hOp = list.map(() => 0);
@@ -284,7 +288,7 @@ function init(api: NonNullable<Window['nkClients']>, ov: HTMLElement, top: HTMLE
     };
     let lastNow = 0; const gaps: number[] = [];
     function frame(now: number) {
-      const t = now - t0;
+      const t = isFinite(t0) ? now - t0 : -1e9; // before the cards are released
       // if this device cannot keep up while the cards fly in, switch to the cheaper tier for the rest of the visit and after
       if (!lite() && t > 0 && t < 700) {
         if (lastNow) gaps.push(now - lastNow);
@@ -295,7 +299,8 @@ function init(api: NonNullable<Window['nkClients']>, ov: HTMLElement, top: HTMLE
       if (!picked) { if (t >= TP) { tt = TP; if (!PICK) startPick(); } } else tt = TP + (t - tc);
       const u = picked ? tt - TP : -1;              // time since the pick
       const waiting = !picked && t >= TP;
-      speed(waiting ? .4 : (picked ? .4 * (1 - clamp(u / 160)) : clamp(tt / 200) * .65), waiting || picked ? TP + (t - TP) * .25 : tt);
+      sa += (now - lastF) * (waiting || picked ? .25 : 1); lastF = now;
+      speed(waiting ? .4 : (picked ? .4 * (1 - clamp(u / 160)) : clamp((now - tArr) / 250) * .65), sa);
       const m = picked ? easeIn(clamp((u - 10) / 240)) : 0, ex = picked ? easeWipe(clamp((u - 230) / 440)) : 0;
       const blend = snap ? clamp(u / 160) : 1;
       cards.forEach((c, k) => {
@@ -351,22 +356,25 @@ function init(api: NonNullable<Window['nkClients']>, ov: HTMLElement, top: HTMLE
       running = false; show(false); resetFx(); scrollLock(false);
       html.classList.remove('cp-still', 'cp-glide');
     }
+    return () => { if (isFinite(t0)) return; layout(); t0 = performance.now() + delay; };
   }
 
   /* ---------- leaving: fold the page back into its card, cards fly off, then the normal wipe ---------- */
   let passThrough = false;
-  function leave(go: () => void) {
+  // fromRoster: leaving while the roster is still waiting for a pick. There is no page to fold back into a card, so the exit
+  // starts at the moment the fold would have ended (the cut-in flash, then the cards fly off).
+  function leave(go: () => void, fromRoster = false) {
     cancelAnimationFrame(raf); running = true; PICK = null;
     SEL = Math.max(0, list.findIndex((c) => c === api.list[api.current()]));
     layout(); resetFx(); show(true); ov.classList.remove('picking');
     const pal = list[SEL].pal;
     ccp.setAttribute('points', pts(pg(CX[SEL], CY[SEL], CW, CH)));
     const rest = restRect(), flyA = rectIn(models[SEL].img);
-    FLY.src = models[SEL].img.src; flyW.style.visibility = 'visible'; models[SEL].w.style.visibility = 'hidden';
-    html.classList.add('cp-glide');
+    FLY.src = models[SEL].img.src;
+    if (!fromRoster) { flyW.style.visibility = 'visible'; models[SEL].w.style.visibility = 'hidden'; html.classList.add('cp-glide'); }
     cards.forEach((c, k) => card(k, 0, 0, 1, 1, 1));
     cards[SEL].edge.style.opacity = '0';
-    const t0 = performance.now(); let folded = false, went = false;
+    const t0 = performance.now() - (fromRoster ? 440 : 0); let folded = fromRoster, went = false;
     function frame(now: number) {
       const t = now - t0, ex = 1 - easeWipe(clamp(t / 440));
       if (!folded) { hole(ex); fly(flyA, rest, ex, upClip(ex), pal); if (t >= 440) { folded = true; hole(null); flyW.style.visibility = 'hidden'; models[SEL].w.style.visibility = ''; } }
@@ -384,8 +392,13 @@ function init(api: NonNullable<Window['nkClients']>, ov: HTMLElement, top: HTMLE
       glitch(t >= 440 && t < 580, t); bars(t >= 445 && t < 560, t);
       impact(t, 440); sparkles(t, 470);
       speed(clamp((t - 620) / 160), t);
-      if (!went && t >= 760) { went = true; go(); }
-      if (t < 1400) raf = requestAnimationFrame(frame);
+      // The cards are off screen by now. Hand the backdrop's state to the next page, which keeps it running (page-wipe.js).
+      if (!went && t >= 940) {
+        went = true;
+        if (!lite()) { try { sessionStorage.setItem('nk-ghost', JSON.stringify({ ts: Date.now(), t, W, H, top: barh, lines: SL })); } catch { /* ignore */ } }
+        go();
+      }
+      if (t < 1600) raf = requestAnimationFrame(frame);
     }
     raf = requestAnimationFrame(frame);
   }
@@ -425,22 +438,32 @@ function init(api: NonNullable<Window['nkClients']>, ov: HTMLElement, top: HTMLE
   }, true);
   // links to other pages: play the fold first, then let the browser change page as usual
   addEventListener('click', (e) => {
-    if (passThrough || running || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (passThrough || (running && !PICK) || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const a = (e.target as Element | null)?.closest?.<HTMLAnchorElement>('a[href]');
     if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
     const url = new URL(a.href, location.href);
     const norm = (p: string) => p.replace(/\/+$/, '') || '/';
     if (url.origin !== location.origin || norm(url.pathname) === norm(location.pathname) || url.pathname.startsWith('/admin')) return;
     e.preventDefault(); e.stopImmediatePropagation();
-    leave(() => { passThrough = true; a.click(); passThrough = false; });
+    leave(() => { passThrough = true; a.click(); passThrough = false; }, !!PICK);
   }, true);
   addEventListener('resize', () => { if (running) layout(); });
   // back/forward cache: every visit opens on the roster again
-  addEventListener('pageshow', (e) => { if (e.persisted) arrive(); });
+  addEventListener('pageshow', (e) => { if (e.persisted) arrive()(); });
+  // The cards' fly-in is the page's own arrival: it waits until the page change (wipe or fade) is part of the way
+  // through (src/lib/page-wipe.js), so it overlaps the end of the wipe instead of playing out hidden underneath it.
+  // The backdrop itself does not wait. A visit with no page change starts at once.
+  const changeOver = () => new Promise<void>((done) => {
+    const w = window as unknown as { nkRevealed?: boolean; nkArrival?: Promise<void> };
+    const go = () => { (w.nkArrival ?? Promise.resolve()).then(() => done()); };
+    if (w.nkRevealed) go(); else { addEventListener('pagereveal', go, { once: true }); setTimeout(go, 1500); }
+    setTimeout(done, 3500); // never hold the page hostage
+  });
   // preload both models before the roster flies in
-  Promise.all(models.map((m) => m.img.decode().catch(() => undefined))).then(() => {
+  const release = arrive();
+  Promise.all([...models.map((m) => m.img.decode().catch(() => undefined)), changeOver()]).then(() => {
     const im = models[0].img; if (im.naturalWidth) artRatio = im.naturalWidth / im.naturalHeight;
-    arrive();
+    release();
   });
 }
 
