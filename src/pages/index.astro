@@ -84,7 +84,7 @@ const art = site.characterArt;
     <section class="about" id="about-sec" aria-labelledby="about-title">
       <div class="wrap">
         {site.aboutVideo.src ? (
-          <div class="vid"><video src={site.aboutVideo.src} poster={site.aboutVideo.poster || undefined} muted loop playsinline controls preload="metadata" aria-label="About Katou video"></video></div>
+          <div class="vid"><video src={site.aboutVideo.src} poster={site.aboutVideo.poster || undefined} muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback tabindex="-1" aria-label="About Katou video"></video></div>
         ) : (
           <div class="vid" role="img" aria-label="Placeholder: About video coming soon">
             <span class="rec ui">Rec</span><span class="tc ui">00:00:00:00</span>
@@ -114,6 +114,34 @@ const art = site.characterArt;
 </Site>
 
 <script>
+  // About video: loads only when the section is near, plays while visible and pauses when it leaves, so it
+  // costs no bandwidth for visitors who never scroll to it. Stays on the poster for reduced motion and Save-Data.
+  const aboutVid = document.querySelector<HTMLVideoElement>('.about .vid video');
+  if (aboutVid && 'IntersectionObserver' in window) {
+    const conn = (navigator as any).connection;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches || conn?.saveData;
+    if (!still) {
+      // One source of truth: "wanted" is true while the video is on screen and the tab is visible. Anything that
+      // stops it while wanted (browser throttling, a transition, a stall, a tab switch) is undone right away.
+      let onScreen = false;
+      const wanted = () => onScreen && document.visibilityState === 'visible';
+      const sync = () => {
+        if (wanted()) { if (aboutVid.paused) aboutVid.play().catch(() => {}); }
+        else if (!aboutVid.paused) aboutVid.pause();
+      };
+      const load = new IntersectionObserver((es) => {
+        if (es.some((e) => e.isIntersecting)) { aboutVid.preload = 'auto'; load.disconnect(); }
+      }, { rootMargin: '600px 0px' });
+      new IntersectionObserver((es) => { onScreen = es[es.length - 1].isIntersecting; sync(); }, { threshold: 0.15 }).observe(aboutVid);
+      load.observe(aboutVid);
+      aboutVid.addEventListener('pause', () => { if (wanted() && !aboutVid.ended) setTimeout(sync, 150); });
+      aboutVid.addEventListener('stalled', () => setTimeout(sync, 500));
+      aboutVid.addEventListener('suspend', () => setTimeout(sync, 500));
+      document.addEventListener('visibilitychange', sync);
+      setInterval(() => { if (wanted() && aboutVid.paused) sync(); }, 2000);
+    }
+  }
+
   // Featured carousel: a continuous "position" (in cards) drives every card, so mouse, touch and pen can drag it
   // with the cursor, release with inertia and settle on a card. The centre card plays and pauses in place.
   const car = document.querySelector<HTMLElement>('.carousel');

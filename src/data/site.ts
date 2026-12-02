@@ -24,7 +24,7 @@ export const site = {
    */
   previewBase: settings.previewBase,
   /** About video on the home page. Leave src empty to show the placeholder; fill in once the video is edited. */
-  aboutVideo: { src: '', poster: '' },
+  aboutVideo: { src: '/media/about-mv.mp4', poster: '/media/about-mv-poster.webp' },
 };
 
 export type SocialId = 'discord' | 'youtube' | 'tiktok' | 'x';
