@@ -2,7 +2,8 @@
 import Site from '../layouts/Site.astro';
 import { site, socials } from '../data/site';
 import { status, labelFor } from '../data/status';
-import { contactServices, guidelines } from '../data/contact';
+import { contactServices, guidelines, serviceAliases } from '../data/contact';
+import { slots } from '../data/pricing';
 
 const discord = socials.find((s) => s.id === 'discord');
 const tag = discord?.href.split('/').filter(Boolean).pop() ?? 'nassukatou';
@@ -22,7 +23,7 @@ const tag = discord?.href.split('/').filter(Boolean).pop() ?? 'nassukatou';
             {discord && <a class="btn gold" href={discord.href} target="_blank" rel="noopener noreferrer">Open Discord</a>}
             <button class="btn" type="button" id="copy-tag" data-copy={tag} data-label="Copy tag">Copy tag</button>
           </div>
-          <div class="dc-status"><span class="status">Editing {labelFor(status.editing).toLowerCase()}</span><span class="status">Web design {labelFor(status.webDesign).toLowerCase()}</span></div>
+          <div class="dc-status"><span class="status">Editing {labelFor(status.editing).toLowerCase()}</span><span class="status">{slots.open} of {slots.total} monthly slots open</span><span class="status">Creator Hub {labelFor(status.webDesign).toLowerCase()}</span></div>
         </section>
         <section class="write" aria-labelledby="bw-title">
           <p class="ui lbl" id="bw-title" style="margin:0">Before you write</p>
@@ -38,7 +39,7 @@ const tag = discord?.href.split('/').filter(Boolean).pop() ?? 'nassukatou';
           <div class="field"><label class="ui" for="f-handle">Handle / channel</label><input id="f-handle" name="handle" autocomplete="nickname" required /></div>
         </div>
         <div class="two">
-          <div class="field"><label class="ui" for="f-service">Service</label><select id="f-service" name="service">{contactServices.map((o) => <option value={o.value}>{o.label}</option>)}</select></div>
+          <div class="field"><label class="ui" for="f-service">Service</label><select id="f-service" name="service" data-aliases={JSON.stringify(serviceAliases)}>{contactServices.map((o) => <option value={o.value}>{o.label}</option>)}</select></div>
           <div class="field"><label class="ui" for="f-links">Links</label><input id="f-links" name="links" inputmode="url" placeholder="VOD or reference (optional)" /></div>
         </div>
         <div class="field"><label class="ui" for="f-msg">Message</label><textarea id="f-msg" name="message" required></textarea></div>
@@ -53,7 +54,9 @@ const tag = discord?.href.split('/').filter(Boolean).pop() ?? 'nassukatou';
 
 <script>
   const select = document.querySelector<HTMLSelectElement>('#f-service');
-  const requested = new URLSearchParams(location.search).get('service');
+  const asked = new URLSearchParams(location.search).get('service');
+  const aliases = JSON.parse(select?.dataset.aliases ?? '{}') as Record<string, string>;
+  const requested = asked ? (aliases[asked] ?? asked) : null;
   if (select && requested && Array.from(select.options).some((o) => o.value === requested)) select.value = requested;
 
   const form = document.querySelector<HTMLFormElement>('#ct-form');
@@ -61,7 +64,7 @@ const tag = discord?.href.split('/').filter(Boolean).pop() ?? 'nassukatou';
     if (!form.reportValidity()) return;
     event.preventDefault();
     const data = new FormData(form);
-    const body = [`Name: ${data.get('name') ?? ''}`, `Handle: ${data.get('handle') ?? ''}`, `Service: ${data.get('service') ?? ''}`, `Links: ${data.get('links') || '(none)'}`, '', String(data.get('message') ?? '')].join('\n');
+    const body = [`Name: ${data.get('name') ?? ''}`, `Handle: ${data.get('handle') ?? ''}`, `Service: ${select?.selectedOptions[0]?.textContent ?? ''}`, `Links: ${data.get('links') || '(none)'}`, '', String(data.get('message') ?? '')].join('\n');
     const sent = document.querySelector<HTMLElement>('#sent')!;
     const draft = document.querySelector<HTMLTextAreaElement>('#draft')!;
     sent.hidden = false;

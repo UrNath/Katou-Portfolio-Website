@@ -1,126 +1,171 @@
 ---
 import Site from '../layouts/Site.astro';
+import '../styles/pricing.css';
 import { status, labelFor } from '../data/status';
 import { loadService } from '../lib/services';
+import { pricing, slots, php, filled, type Row } from '../data/pricing';
+import { socials } from '../data/site';
 
 const editing = (await loadService('editing')).data;
 const web = (await loadService('web-design')).data;
 const short = editing.tiers[0];
-const ctaLabel = (key: 'editing' | 'webDesign', label: string) => (status[key] === 'closed' ? 'Join the waitlist' : label);
+const shortRows: Row[] = editing.compare.map((row) => [row.feature, row.values[0]]);
 const addon = (price: string) => (/^[+$≈]/.test(price) ? price : `+ ${price}`);
-// PLACEHOLDER: MV pricing is not set yet. Replace these values when it is.
-const mv = {
-  name: 'MV edit', tag: 'Placeholder', price: 'PHP 3,500', unit: '/ MV',
-  rows: [['Length', 'Up to 4 minutes'], ['Format', 'YouTube, 16:9'], ['Revisions', 'Unlimited minor, 2 major'], ['Turnaround', '7 to 10 days']],
-  note: 'Sample MV info. Real MV pricing is still to be set.',
-};
-const ranks = ['B', 'A', 'S', 'S+'];
+const closed = (key: 'editing' | 'webDesign') => status[key] === 'closed';
+const editCta = (label: string) => (closed('editing') ? 'Join the waitlist' : label);
+const bundleCta = (label: string) => (slots.open === 0 || closed('editing') ? 'Join the waitlist' : label);
+const webCta = (label: string) => (closed('webDesign') ? 'Join the waitlist' : label);
+const contact = (service: string) => `/contact?service=${service}`;
+const discord = socials.find((s) => s.id === 'discord')?.href ?? '/contact';
 ---
-<Site page="pricing" title="Pricing" description="Editing and web design pricing for NassuKatou.">
+<Site page="pricing" title="Pricing" description="Video edits for VTubers from PHP 1,000, monthly clip bundles, and creator websites.">
   <main class="page on" id="p-pricing">
     <section class="page-head slim dots" style="--hh: var(--katou)">
       <div class="wrap">
         <div class="ph-row">
           <div class="ph-title"><p class="kicker ui"><span class="slashes"></span><span>Services</span></p><h1 class="name">Pricing</h1></div>
-          <div class="svc-tabs" role="group" aria-label="Jump to service"><button class="tab on" type="button" data-jump="ed-sec">Editing</button><button class="tab" type="button" data-jump="web-sec">Web design</button></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="svc-sec" id="ed-sec" aria-labelledby="ed-title">
-      <div class="wrap">
-        <div class="svc-head"><h2 id="ed-title">{editing.title}</h2><span class="status">{labelFor(status.editing)}</span>
-          <p>{editing.subtitle} {editing.longNote && <><b>Not only shorts.</b> {editing.longNote}</>}</p></div>
-        <div class="ed-grid">
-          <article class="item pkg" id="pkg" data-mode="short" aria-live="polite">
-            <button class="pkg-toggle" id="pkg-toggle" type="button" aria-pressed="false"><span id="pkg-toggle-label">⇄ MVs</span></button>
-            <div class="pkg-face" data-face="short">
-              <span class="stars" aria-hidden="true">◆◆◆◆◆</span><h3 class="name">{short.name}</h3>
-              <div class="pkg-top"><span class="real ui">Real price</span></div>
-              <div class="big-price"><b>{short.price}</b>{short.unit && <span class="ui">/ {short.unit}</span>}</div>
-              <dl class="stat-table">{editing.compare.map((row) => <div><dt class="ui">{row.feature}</dt><dd>{row.values[0]}</dd></div>)}</dl>
-            </div>
-            <div class="pkg-face" data-face="mv" hidden>
-              <span class="stars" aria-hidden="true">◆◆◆◆◆</span><h3 class="name">{mv.name}</h3>
-              <div class="pkg-top"><span class="real ui">{mv.tag}</span></div>
-              <div class="big-price"><b>{mv.price}</b><span class="ui">{mv.unit}</span></div>
-              <dl class="stat-table">{mv.rows.map(([k, v]) => <div><dt class="ui">{k}</dt><dd>{v}</dd></div>)}</dl>
-              <p class="ph-note">{mv.note}</p>
-            </div>
-          </article>
-          <div class="ed-side">
-            <div class="takes">
-              <div><p class="ui lbl">I take</p><div class="chiplist">{editing.take.map((t) => <span>{t}</span>)}</div></div>
-              {editing.dont.length > 0 && <div><p class="ui lbl">I don't take</p><div class="chiplist no">{editing.dont.map((t) => <span>{t}</span>)}</div></div>}
-            </div>
-            {editing.addons.length > 0 && (
-              <div><p class="ui lbl">Add-ons</p>{editing.addons.map((a) => <div class="addon-row"><span>{a.name}</span><span>{addon(a.price)}</span></div>)}</div>
-            )}
-            <div class="cta-row"><a class="btn gold" href={`/contact?service=${editing.contactService}`}>{ctaLabel('editing', editing.cta)}</a><a class="ui link" href="/terms">Read the Terms first</a></div>
+          <div class="px-head-side">
+            <span class="status">Commissions {labelFor(status.editing).toLowerCase()}</span>
+            <nav class="svc-tabs" aria-label="Jump to"><a class="tab on" href="#edits">Edits</a><a class="tab" href="#bundles">Monthly bundles</a><a class="tab" href="#hub">Creator Hub</a></nav>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="svc-sec" id="web-sec" aria-labelledby="web-title">
+    <section class="px-sec" id="edits" aria-labelledby="edits-title">
       <div class="wrap">
-        <div class="svc-head"><h2 id="web-title">{web.title}</h2><span class="status">{labelFor(status.webDesign)}</span>
-          <p>{web.subtitle} {web.proof}</p></div>
-        {web.process && <ol class="steps" aria-label="Process">{web.process.map((s) => <li>{s}</li>)}</ol>}
-        <div class="tier-strip">
-          {web.tiers.map((t, i) => (
-            <article class:list={['tier', t.popular && 'pop']}>
-              <span class="rank" aria-hidden="true">{ranks[i] ?? ''}</span>
-              {t.popular && <span class="popular ui">Popular</span>}
-              <h3>{t.name}</h3>
-              <div class="pr"><b>{t.price}</b>{t.approx && <span>{t.approx}</span>}</div>
-              <ul>{t.points.map((p) => <li>{p}</li>)}</ul>
-              {t.popular
-                ? <a class="btn signal" href={`/contact?service=${web.contactService}`}>{ctaLabel('webDesign', 'Start a brief')}</a>
-                : <a class="btn line" href={`/contact?service=${web.contactService}`}><span>{ctaLabel('webDesign', 'Start a brief')}</span></a>}
+        <div class="px-sec-h" data-rise style="--i:1"><div><h2 id="edits-title">Video editing</h2><p>Pay per edit, no plan needed. Send one stream, get one edit back, and see how I cut your content.</p></div></div>
+        <div class="px-eds">
+          <article class="px-ed px-gold" data-rise style="--i:2">
+            <span class="px-tag">Start here</span>
+            <h3>{short.name}</h3>
+            <p class="px-who">{pricing.shortBlurb}</p>
+            <div class="px-pr"><b>{short.price}</b><span class="ui">/ {short.unit}</span><span class="px-usd">{pricing.shortUsd}</span></div>
+            <dl class="px-facts">{filled(shortRows).map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+            <a class="btn gold" href={contact('short-edit')}>{editCta('Commission a short')}</a>
+          </article>
+          {pricing.edits.map((ed, n) => (
+            <article class:list={['px-ed', ed.id === 'mv' && 'px-quote']} data-rise style={`--i:${3 + n}`}>
+              <h3>{ed.name}</h3>
+              <p class="px-who">{ed.who}</p>
+              <div class="px-pr"><b>{ed.price}</b><span class="ui">/ {ed.unit}</span>{ed.usd && <span class="px-usd">{ed.usd}</span>}</div>
+              <dl class="px-facts">{filled(ed.rows).map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+              <a class="btn line" href={contact(ed.contact)}><span>{editCta(ed.cta)}</span></a>
             </article>
           ))}
         </div>
-        {web.addons.length > 0 && (
-          <div class="web-addons"><p class="ui lbl">Add-ons</p>{web.addons.map((a) => <div class="addon-row"><span>{a.name}</span><span>{addon(a.price)}</span></div>)}</div>
-        )}
-        {web.pickNote && <p class="notes" style="margin:0">{web.pickNote}</p>}
+        <div class="px-more">
+          {editing.addons.length > 0 && (
+            <div><p class="ui px-lbl">Add-ons</p>{editing.addons.map((a) => <div class="addon-row"><span>{a.name}</span><span>{addon(a.price)}</span></div>)}</div>
+          )}
+          <div><p class="ui px-lbl">I take</p><div class="px-chips">{editing.take.map((t) => <span>{t}</span>)}</div></div>
+          {editing.dont.length > 0 && <div><p class="ui px-lbl">I don't take</p><div class="px-chips px-no">{editing.dont.map((t) => <span>{t}</span>)}</div></div>}
+        </div>
+      </div>
+    </section>
+
+    <section class="px-sec" id="bundles" aria-labelledby="bundles-title">
+      <div class="wrap">
+        <div class="px-sec-h">
+          <div><h2 id="bundles-title">Monthly bundles</h2><p>Posting every week? Once you know you like my edits, bundle a month of them. One price, your slot is kept for you, and every clip costs less.</p></div>
+          <span class:list={['status', slots.open === 0 && 'px-full']}><b>{slots.open} of {slots.total}</b>&nbsp;monthly slots open</span>
+        </div>
+        <ol class="px-how">{pricing.steps.map(([title, sub]) => <li><div><b>{title}</b><span>{sub}</span></div></li>)}</ol>
+        <div class="px-plans">
+          {pricing.bundles.map((b) => {
+            const s = b.sizes[b.start];
+            return (
+              <article class:list={['px-plan', `px-${b.id}`]} data-bundle={JSON.stringify(b.sizes)}>
+                <div><span class="px-tag">{b.tag}</span><h3>{b.name}</h3><p class="px-who">{b.who}</p></div>
+                <div class="px-size" role="group" aria-label={`${b.name}: clips a month`}>
+                  <span class="ui">Clips a month</span>
+                  {b.sizes.map((size, i) => <button class="tab" type="button" aria-pressed={String(i === b.start)} data-size={i}>{size.shorts}</button>)}
+                </div>
+                <div class="px-counts" aria-live="polite">
+                  <div class="px-cnt"><b data-k="shorts">{s.shorts}</b><span class="ui">Shorts</span></div>
+                  {s.highlights > 0 && <><div class="px-plus" aria-hidden="true">+</div><div class="px-cnt"><b data-k="highlights">{s.highlights}</b><span class="ui">Highlights</span></div></>}
+                  <div class="px-plus" aria-hidden="true">+</div>
+                  <div class="px-cnt"><b data-k="thumbnails">{s.thumbnails}</b><span class="ui">Thumbnails</span></div>
+                </div>
+                <div class="px-price" aria-live="polite">
+                  <b data-k="price">{php(s.price)}</b><span class="ui">/ month</span><span class="px-usd" data-k="usd">≈ ${s.usd}</span>
+                  <p class="px-save" data-k="save">Save {php(s.save)} vs single edits</p>
+                </div>
+                <dl class="px-facts px-two">{filled(b.rows as Row[]).map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+                <a class="btn gold" href={contact(b.contact)}>{bundleCta(b.cta)}</a>
+              </article>
+            );
+          })}
+        </div>
+        <p class="px-note">Not sure which one fits? <a href={discord} target="_blank" rel="noopener noreferrer">Message me on Discord</a> and tell me how often you stream.</p>
+      </div>
+    </section>
+
+    <section class="px-sec" id="hub" aria-labelledby="hub-title">
+      <div class="wrap">
+        <div class="px-sec-h"><div><h2 id="hub-title">Creator Hub</h2><p>{pricing.hub.intro}</p></div><span class="status">{labelFor(status.webDesign)}</span></div>
+        {web.process && <ol class="px-steps" aria-label="Process">{web.process.map((s) => <li>{s}</li>)}</ol>}
+        <div class="px-tiers">
+          {web.tiers.map((t, i) => {
+            const copy = pricing.hub.tiers[i];
+            return (
+              <article class:list={['px-tier', copy?.tag && 'px-pop']}>
+                {copy?.tag && <span class="px-tag">{copy.tag}</span>}
+                <h3>{copy?.name ?? t.name}</h3>
+                {copy?.who && <p class="px-who">{copy.who}</p>}
+                <div class="px-pr"><b>{t.price}</b>{t.approx && <span class="px-usd">{t.approx}</span>}</div>
+                <ul>{(copy?.points ?? t.points).map((p) => <li>{p}</li>)}</ul>
+                {copy?.tag
+                  ? <a class="btn signal" href={contact(web.contactService)}>{webCta('Start a brief')}</a>
+                  : <a class="btn line" href={contact(web.contactService)}><span>{webCta('Start a brief')}</span></a>}
+              </article>
+            );
+          })}
+        </div>
+        <div class="px-care"><div><h3>{pricing.hub.care.name}</h3><p>{pricing.hub.care.text}</p></div><b>{pricing.hub.care.price}</b></div>
+        <p class="px-note">{pricing.hub.bigger} {web.addons.filter((a) => !/maintenance/i.test(a.name)).map((a) => `${a.name} ${a.price}`).join(' · ')}.</p>
+      </div>
+    </section>
+
+    <section class="px-sec" aria-labelledby="faq-title">
+      <div class="wrap">
+        <div class="px-sec-h"><div><h2 id="faq-title">Questions</h2></div></div>
+        <div class="px-faq">
+          {pricing.faq.map(([q, a], i) => (
+            <details open={i === 0}><summary>{q}</summary><p>{a}{/Terms/.test(a) && <> <a href="/terms#revisions">Read the Terms</a></>}</p></details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="px-close" aria-labelledby="close-title">
+      <div class="wrap">
+        <h2 class="name" id="close-title">Ready to <em>clip?</em></h2>
+        <div class="px-acts"><a class="btn" href={contact('short-edit')}>{editCta('Commission an edit')}</a><a class="btn line" href={discord} target="_blank" rel="noopener noreferrer"><span>Say hi on Discord</span></a></div>
       </div>
     </section>
   </main>
 </Site>
 
 <script>
-  // Package card: switch between the short edit and the MV info.
-  const pkg = document.querySelector<HTMLElement>('#pkg');
-  const toggle = document.querySelector<HTMLButtonElement>('#pkg-toggle');
-  if (pkg && toggle) {
-    const faces = Array.from(pkg.querySelectorAll<HTMLElement>('[data-face]'));
-    let busy = false;
-    toggle.addEventListener('click', () => {
-      if (busy) return;
-      busy = true;
-      const next = pkg.dataset.mode === 'mv' ? 'short' : 'mv';
-      const from = faces.find((f) => !f.hidden)!;
-      const to = faces.find((f) => f.dataset.face === next)!;
-      const swap = () => {
-        from.hidden = true; from.classList.remove('out');
-        to.hidden = false; to.classList.add('in');
-        to.addEventListener('animationend', () => to.classList.remove('in'), { once: true });
-        pkg.dataset.mode = next;
-        toggle.setAttribute('aria-pressed', String(next === 'mv'));
-        document.querySelector('#pkg-toggle-label')!.textContent = next === 'mv' ? '⇄ Short edit' : '⇄ MVs';
-        busy = false;
-      };
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { swap(); return; }
-      from.classList.add('out');
-      setTimeout(swap, 220);
-    });
-  }
-  // Jump tabs.
-  const jumps = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-jump]'));
-  jumps.forEach((b) => b.addEventListener('click', () => {
-    jumps.forEach((x) => x.classList.toggle('on', x === b));
-    document.getElementById(b.dataset.jump!)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }));
+  // Bundle size picker: swaps the counts, price and savings in place.
+  const php = (n: number) => `PHP ${n.toLocaleString('en-US')}`;
+  document.querySelectorAll<HTMLElement>('[data-bundle]').forEach((card) => {
+    const sizes = JSON.parse(card.dataset.bundle!) as { shorts: number; highlights: number; thumbnails: number; price: number; usd: number; save: number }[];
+    const set = (key: string, value: string) => { const el = card.querySelector(`[data-k="${key}"]`); if (el) el.textContent = value; };
+    card.querySelectorAll<HTMLButtonElement>('[data-size]').forEach((button) => button.addEventListener('click', () => {
+      card.querySelectorAll('[data-size]').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      const s = sizes[Number(button.dataset.size)];
+      set('shorts', String(s.shorts)); set('highlights', String(s.highlights)); set('thumbnails', String(s.thumbnails));
+      set('price', php(s.price)); set('usd', `≈ $${s.usd}`); set('save', `Save ${php(s.save)} vs single edits`);
+      const price = card.querySelector<HTMLElement>('.px-price');
+      if (price && !matchMedia('(prefers-reduced-motion: reduce)').matches) { price.classList.remove('bump'); void price.offsetWidth; price.classList.add('bump'); }
+    }));
+  });
+  // Jump tabs: highlight the section in view.
+  const tabs = Array.from(document.querySelectorAll<HTMLAnchorElement>('.svc-tabs a'));
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (e.isIntersecting) tabs.forEach((t) => t.classList.toggle('on', t.hash === `#${e.target.id}`));
+  }), { rootMargin: '-40% 0px -55% 0px' });
+  tabs.forEach((t) => { const el = document.querySelector(t.hash); if (el) io.observe(el); });
 </script>

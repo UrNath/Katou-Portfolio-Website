@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pricing preview · NassuKatou</title>
+<style>
+@font-face { font-family: "Barlow Condensed"; src: url(../../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-900-italic.woff2); font-weight: 900; font-style: italic; }
+@font-face { font-family: "Barlow Condensed"; src: url(../../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-800-italic.woff2); font-weight: 800; font-style: italic; }
+@font-face { font-family: "Barlow"; src: url(../../node_modules/@fontsource/barlow/files/barlow-latin-400-normal.woff2); font-weight: 400; }
+@font-face { font-family: "Barlow"; src: url(../../node_modules/@fontsource/barlow/files/barlow-latin-500-normal.woff2); font-weight: 500; }
+@font-face { font-family: "Barlow"; src: url(../../node_modules/@fontsource/barlow/files/barlow-latin-600-normal.woff2); font-weight: 600; }
+@font-face { font-family: "Chakra Petch"; src: url(../../node_modules/@fontsource/chakra-petch/files/chakra-petch-latin-600-normal.woff2); font-weight: 600; }
+@font-face { font-family: "Chakra Petch"; src: url(../../node_modules/@fontsource/chakra-petch/files/chakra-petch-latin-700-normal.woff2); font-weight: 700; }
+:root { color-scheme: dark; --void:#0e1015; --deck:#161920; --plate:#1f232c; --plate-2:#2a2f3a; --line:#363c49; --text:#eef1f6; --mute:#929aab; --signal:#c6f432; --katou:#2f6fe0; --gold:#f3c443; --peach:#f4b590; --hot:#ff5b34;
+  --f-name:"Barlow Condensed", sans-serif; --f-body:"Barlow", sans-serif; --f-ui:"Chakra Petch", sans-serif; }
+* { box-sizing: border-box; }
+::selection { background: var(--signal); color: var(--void); }
+body { margin: 0; background: var(--void); color: var(--text); font: 16px/1.5 var(--f-body); }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.site { container: site / inline-size; overflow-x: clip; }
+.wrap { max-width: 1440px; margin-inline: auto; padding-inline: 16px; }
+@container site (min-width: 760px) { .wrap { padding-inline: 60px; } }
+.ui { font-family: var(--f-ui); font-weight: 600; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; }
+.name { font-family: var(--f-name); font-weight: 900; font-style: italic; text-transform: uppercase; line-height: .84; margin: 0; }
+.dots { background-image: radial-gradient(circle at 1px 1px, rgb(255 255 255 / .07) 1px, transparent 1.5px); background-size: 14px 14px; }
+.tab { display: inline-flex; align-items: center; min-height: 40px; padding: 0 20px; font: 700 13px var(--f-ui); letter-spacing: .12em; text-transform: uppercase; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); background: var(--plate); color: var(--mute); border: 0; }
+.tab.on, .tab[aria-pressed="true"] { background: var(--signal); color: var(--void); }
+.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 30px; font: 700 14px var(--f-ui); letter-spacing: .14em; text-transform: uppercase; border: 0; background: var(--text); color: var(--void); clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%); transition: transform .15s ease; }
+.btn:hover { transform: translateY(-2px); }
+.btn.gold { background: var(--gold); } .btn.signal { background: var(--signal); }
+.btn.line { background: transparent; color: var(--text); box-shadow: inset 0 0 0 2px var(--text); clip-path: none; transform: skewX(-14deg); }
+.btn.line > span { display: inline-block; transform: skewX(14deg); }
+.status { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 10px; background: rgb(198 244 50 / .12); color: var(--signal); border: 1px solid rgb(198 244 50 / .4); font: 700 11px var(--f-ui); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
+.status::before { content: ""; width: 7px; height: 7px; background: currentColor; transform: rotate(45deg); box-shadow: 0 0 8px currentColor; }
+.status.slots b { color: var(--text); }
+
+/* navbar (static copy of the site's) */
+.bar { height: 76px; display: flex; align-items: center; gap: 34px; padding: 0 60px; background: #0a0b0f; border-bottom: 1px solid var(--line); font: 900 italic 22px var(--f-name); text-transform: uppercase; }
+.bar .logo b { color: #4da3ff; } .bar .sp { flex: 1; } .bar .lk { color: var(--mute); font-size: 21px; }
+.bar .on { background: var(--signal); color: var(--void); padding: 6px 22px; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+.bar .ct { border: 2px solid var(--text); padding: 6px 24px; transform: skewX(-14deg); font-size: 18px; }
+@container site (max-width: 759px) { .bar { padding: 0 16px; height: 60px; } .bar .lk, .bar .ct, .bar .on { display: none; } .bar::after { content: "☰"; font-style: normal; } }
+
+/* header */
+.head { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); background: var(--deck); }
+.head::before { content: ""; position: absolute; right: -6%; top: 0; bottom: 0; width: 34%; background: linear-gradient(160deg, var(--katou), #142a5c); clip-path: polygon(30% 0, 100% 0, 100% 100%, 0 100%); }
+.head .wrap { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 18px 28px; flex-wrap: wrap; padding-block: 26px 22px; }
+.kicker { display: flex; align-items: center; gap: 12px; color: var(--mute); margin: 0 0 8px; }
+.slashes { display: inline-block; width: 26px; height: 30px; background: repeating-linear-gradient(115deg, var(--katou) 0 4px, transparent 4px 8px); }
+.head h1 { font-size: clamp(56px, 6cqi, 80px); }
+.head-side { display: grid; gap: 12px; justify-items: end; }
+.jump { display: flex; gap: 6px; flex-wrap: wrap; }
+@container site (max-width: 759px) { .head-side { justify-items: start; } .head::before { width: 40%; } }
+
+section.blk { padding-block: 56px; border-bottom: 1px solid var(--line); }
+.sec-h { display: flex; align-items: end; justify-content: space-between; gap: 12px 28px; flex-wrap: wrap; margin-bottom: 28px; }
+.sec-h h2 { font-family: var(--f-name); font-weight: 900; font-style: italic; text-transform: uppercase; font-size: clamp(44px, 5cqi, 68px); line-height: .9; margin: 0; }
+.sec-h p { margin: 8px 0 0; color: var(--mute); max-width: 60ch; }
+
+/* how monthly works */
+.how { display: grid; gap: 10px; margin: 0 0 30px; padding: 0; list-style: none; counter-reset: s; }
+@container site (min-width: 900px) { .how { grid-template-columns: repeat(3, 1fr); } }
+.how li { counter-increment: s; display: flex; align-items: center; gap: 14px; padding: 14px 18px; background: var(--plate); clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%); }
+.how li::before { content: counter(s); display: grid; place-items: center; flex: 0 0 34px; height: 34px; font: 900 italic 24px var(--f-name); background: var(--signal); color: var(--void); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.how b { display: block; font-weight: 600; } .how span { color: var(--mute); font-size: 14px; }
+
+/* retainer cards */
+.plans { display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr); }
+.plan { min-width: 0; }
+@container site (min-width: 1000px) { .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.plan { position: relative; display: flex; flex-direction: column; gap: 22px; padding: 30px 28px 32px; border: 1px solid; clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 28px 100%, 0 calc(100% - 28px)); }
+@container site (min-width: 760px) { .plan { padding: 36px 40px 40px; } }
+.plan.starter { background: linear-gradient(165deg, #2c2016, #14110e 70%); border-color: #5d4628; --acc: var(--gold); }
+.plan.growth { background: linear-gradient(165deg, #1d2a4d, #10172b 70%); border-color: var(--katou); --acc: #8fb6ff; }
+.plan-top { display: flex; justify-content: space-between; align-items: start; gap: 16px; flex-wrap: wrap; }
+.plan .tag { display: inline-block; margin-bottom: 14px; }
+.plan h3 { font-family: var(--f-name); font-weight: 900; font-style: italic; text-transform: uppercase; font-size: clamp(44px, 4.4cqi, 64px); line-height: .86; margin: 0; }
+.plan .for { margin: 10px 0 0; color: #c9cfdb; max-width: 38ch; }
+.tag { font: 700 11px var(--f-ui); letter-spacing: .14em; text-transform: uppercase; padding: 5px 12px; background: var(--acc); color: var(--void); clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); white-space: nowrap; }
+.size { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.size .ui { color: var(--mute); margin-right: 4px; }
+.size .tab { min-height: 44px; min-width: 64px; justify-content: center; font-size: 15px; }
+.plan .tab[aria-pressed="true"] { background: var(--acc); }
+.counts { display: grid; grid-auto-flow: column; justify-content: start; gap: 10px 26px; align-items: end; }
+.cnt b { display: block; font: 900 italic clamp(64px, 6.6cqi, 96px)/.82 var(--f-name); color: var(--text); font-variant-numeric: tabular-nums; }
+.cnt span { display: block; margin-top: 8px; color: var(--acc); }
+.plus { font: 800 italic 40px/1 var(--f-name); color: var(--mute); padding-bottom: 26px; }
+@container site (max-width: 759px) { .size .ui { flex-basis: 100%; } .counts { gap: 8px 14px; } .cnt b { font-size: 60px; } .plus { font-size: 30px; } .plan { padding: 26px 20px 28px; } }
+.price { display: flex; align-items: baseline; gap: 10px 14px; flex-wrap: wrap; padding-top: 20px; border-top: 1px dashed rgb(255 255 255 / .16); }
+.price b { font: 900 italic clamp(52px, 5cqi, 72px)/.9 var(--f-name); color: var(--acc); font-variant-numeric: tabular-nums; }
+.price .per { color: var(--mute); }
+.price .usd { color: var(--mute); font-size: 15px; }
+.save { width: 100%; margin: 2px 0 0; font: 700 12px var(--f-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--signal); }
+dl.facts { display: grid; gap: 0; margin: 0; }
+@container site (min-width: 760px) { dl.facts { grid-template-columns: 1fr 1fr; column-gap: 28px; } }
+.facts div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px dashed rgb(255 255 255 / .14); }
+.facts dt { color: var(--mute); } .facts dd { margin: 0; text-align: right; font-weight: 600; }
+.plan .btn { align-self: flex-start; margin-top: 4px; }
+.plan.growth .btn.gold { background: #8fb6ff; }
+.plans-note { margin: 22px 0 0; color: var(--mute); } .plans-note a { color: var(--text); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--signal); }
+
+/* single edit */
+.single { display: grid; gap: 28px; }
+@container site (min-width: 1000px) { .single { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; } }
+.one { padding: 26px 26px 28px; background: var(--deck); border: 1px solid var(--line); clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%); display: grid; gap: 14px; }
+.one h3 { font: 900 italic 40px/.9 var(--f-name); text-transform: uppercase; margin: 0; }
+.one .pr { display: flex; gap: 10px; align-items: baseline; } .one .pr b { font: 900 italic 56px/1 var(--f-name); color: var(--gold); } .one .pr span { color: var(--mute); }
+.one .btn { justify-self: start; }
+.side { display: grid; gap: 22px; }
+.lbl { margin: 0 0 10px; color: var(--mute); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips span { padding: 6px 12px; background: var(--plate); font-size: 14px; border: 1px solid var(--line); }
+.chips.no span { color: #ffb6a3; border-color: rgb(255 91 52 / .45); background: rgb(255 91 52 / .08); }
+.addon { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.addon span:last-child { font-family: var(--f-ui); color: var(--gold); white-space: nowrap; }
+.two { display: grid; gap: 22px; } @container site (min-width: 760px) { .two { grid-template-columns: 1fr 1fr; } }
+
+/* creator hub */
+.hub-intro { display: grid; gap: 10px; }
+.steps { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 26px; padding: 0; list-style: none; }
+.steps li { padding: 8px 18px; background: var(--plate); font: 700 12px var(--f-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+.steps li + li::before { content: "→ "; color: var(--signal); }
+.tiers { display: grid; gap: 18px; }
+@container site (min-width: 1000px) { .tiers { grid-template-columns: repeat(3, 1fr); } }
+.tier { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 26px 24px 28px; background: var(--deck); border: 1px solid var(--line); clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%); }
+.tier.pop { background: linear-gradient(165deg, #2a1a2e, #17111c); border-color: #d77cb4; }
+.tier h3 { margin: 0; font: 900 italic 38px/1 var(--f-name); text-transform: uppercase; }
+.tier .who { margin: 0; color: #c9cfdb; }
+.tier .pr { display: flex; gap: 10px; align-items: baseline; } .tier .pr b { font: 900 italic 54px/1 var(--f-name); } .tier .pr span { color: var(--mute); }
+.tier ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: 15px; }
+.tier li { padding-left: 16px; position: relative; } .tier li::before { content: ""; position: absolute; left: 0; top: .55em; width: 7px; height: 7px; transform: rotate(45deg); background: var(--signal); }
+.tier.pop li::before { background: #ff9ec7; }
+.tier .btn { margin-top: auto; align-self: flex-start; }
+.tier .tag { align-self: flex-start; --acc: #ff9ec7; margin-bottom: -4px; }
+.care { margin-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 14px 28px; flex-wrap: wrap; padding: 20px 26px; background: var(--plate); border: 1px solid var(--line); }
+.care b { font: 900 italic 34px/1 var(--f-name); color: var(--gold); } .care p { margin: 4px 0 0; color: var(--mute); max-width: 62ch; }
+.care h3 { margin: 0; font: 800 italic 28px/1 var(--f-name); text-transform: uppercase; }
+.bigger { margin: 16px 0 0; color: var(--mute); }
+
+/* faq */
+.faq { display: grid; gap: 0; max-width: 920px; }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 16px; padding: 18px 0; font-weight: 600; font-size: 18px; }
+.faq summary::after { content: "+"; font: 700 22px/1 var(--f-ui); color: var(--signal); }
+.faq details[open] summary::after { content: "–"; }
+.faq p { margin: 0 0 18px; color: #c9cfdb; max-width: 70ch; }
+
+/* closing */
+.close { position: relative; overflow: hidden; padding-block: 64px; background: var(--deck); }
+.close::before { content: ""; position: absolute; left: -8%; top: 0; bottom: 0; width: 54%; background: linear-gradient(160deg, var(--gold), #a77a12); clip-path: polygon(0 0, 100% 0, 80% 100%, 0 100%); opacity: .95; }
+.close .wrap { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 22px; flex-wrap: wrap; }
+.close h2 { font-size: clamp(48px, 6cqi, 88px); color: var(--void); }
+.close h2 em { font-style: italic; }
+.close .acts { display: flex; gap: 12px; flex-wrap: wrap; }
+@container site (max-width: 759px) { .close::before { width: 100%; height: 56%; clip-path: polygon(0 0, 100% 0, 100% 70%, 0 100%); } .close h2 em { color: var(--void); } }
+
+.eds { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+@container site (min-width: 1000px) { .eds { grid-template-columns: 1.15fr 1fr 1fr; } }
+.ed { position: relative; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 28px 26px 30px; background: var(--deck); border: 1px solid var(--line); clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%); }
+.ed-short { background: linear-gradient(165deg, #2c2016, #14110e 70%); border-color: #5d4628; --acc: var(--gold); }
+.ed .tag { align-self: flex-start; margin-bottom: -4px; }
+.ed h3 { margin: 0; font: 900 italic clamp(40px, 3.6cqi, 52px)/.9 var(--f-name); text-transform: uppercase; }
+.ed .who { margin: 0; color: #c9cfdb; }
+.ed .pr { display: flex; gap: 8px 12px; align-items: baseline; flex-wrap: wrap; }
+.ed .pr b { font: 900 italic clamp(52px, 4.6cqi, 68px)/.9 var(--f-name); color: var(--text); font-variant-numeric: tabular-nums; }
+.ed-short .pr b { color: var(--gold); }
+.ed .pr .quote { color: #ff9ec7; }
+.ed .pr .ui, .ed .usd { color: var(--mute); } .ed .usd { font-size: 15px; }
+.facts.one-col { grid-template-columns: 1fr !important; }
+.facts .tbd { color: var(--peach); font-weight: 500; font-style: italic; }
+.ed .btn { margin-top: auto; align-self: flex-start; }
+.ed-more { display: grid; gap: 26px; margin-top: 30px; grid-template-columns: minmax(0, 1fr); }
+@container site (min-width: 1000px) { .ed-more { grid-template-columns: 1.15fr 1fr 1fr; } }
+#monthly .plan h3 { font-size: clamp(40px, 3.8cqi, 56px); }
+</style></head>
+<body><div class="site">
+<header class="bar"><span class="logo">NASSU<b>KATOU</b></span><span class="sp"></span><span class="lk">Home</span><span class="lk">Works</span><span class="lk">Clients</span><span class="on">Pricing</span><span class="lk">Terms</span><span class="ct">Contact</span></header>
+
+<section class="head dots"><div class="wrap">
+  <div><p class="kicker ui"><span class="slashes"></span><span>Services</span></p><h1 class="name">Pricing</h1></div>
+  <div class="head-side">
+    <span class="status">Commissions open</span>
+    <nav class="jump" aria-label="Jump to"><a class="tab on" href="#single">Edits</a><a class="tab" href="#monthly">Monthly bundles</a><a class="tab" href="#hub">Creator Hub</a></nav>
+  </div>
+</div></section>
+
+<section class="blk" id="single"><div class="wrap">
+  <div class="sec-h"><div><h2>Video editing</h2><p>Pay per edit, no plan needed. Send one stream, get one edit back, and see how I cut your content.</p></div></div>
+  <div class="eds">
+    <article class="ed ed-short"><span class="tag">Start here</span><h3>Short edit</h3><p class="who">A clip from your stream for Shorts and TikTok, with captions and timing that keep people watching.</p>
+      <div class="pr"><b>PHP 1,000</b><span class="ui">/ short</span><span class="usd">≈ $16</span></div>
+      <dl class="facts one-col"><div><dt>Length</dt><dd>Up to 1 minute</dd></div><div><dt>Format</dt><dd>Shorts &amp; TikTok, 9:16</dd></div><div><dt>Revisions</dt><dd>Unlimited minor, 2 major</dd></div><div><dt>Turnaround</dt><dd>1 to 3 days</dd></div></dl>
+      <a class="btn gold" href="#">Commission a short</a></article>
+    <article class="ed"><h3>Video edit</h3><p class="who">A highlight or normal YouTube video cut from your stream or footage.</p>
+      <div class="pr"><b>PHP 3,000</b><span class="ui">/ video</span><span class="usd">≈ $47</span></div>
+      <dl class="facts one-col"><div><dt>Length</dt><dd>8 to 15 minutes</dd></div><div><dt>Format</dt><dd>YouTube, 16:9</dd></div><div><dt>Revisions</dt><dd>Unlimited minor, 2 major</dd></div><div><dt>Turnaround</dt><dd class="tbd">To confirm</dd></div></dl>
+      <a class="btn line" href="#"><span>Commission a video</span></a></article>
+    <article class="ed"><h3>MV edit</h3><p class="who">A music video for your cover or original song, built from your art and footage.</p>
+      <div class="pr"><b class="quote">Quote</b><span class="ui">/ per song</span></div>
+      <dl class="facts one-col"><div><dt>Format</dt><dd>YouTube, 16:9</dd></div><div><dt>Price</dt><dd>Depends on length and art</dd></div><div><dt>Revisions</dt><dd>Unlimited minor, 2 major</dd></div><div><dt>Turnaround</dt><dd class="tbd">To confirm</dd></div></dl>
+      <a class="btn line" href="#"><span>Ask for an MV quote</span></a></article>
+  </div>
+  <div class="ed-more">
+    <div><p class="ui lbl">Add-ons</p><div class="addon"><span>Thumbnail</span><span>+ PHP 500 each (≈ $8)</span></div><div class="addon"><span>Extra major revision</span><span>+ PHP 250 (≈ $4)</span></div></div>
+    <div><p class="ui lbl">I take</p><div class="chips"><span>Short-form clips</span><span>Stream highlights</span><span>Karaoke cuts</span><span>Collab clips</span><span>Vlogs and MVs</span></div></div>
+    <div><p class="ui lbl">I don't take</p><div class="chips no"><span>Unlicensed replays</span><span>NSFW or shock content</span><span>Rushes under 48 hours</span></div></div>
+  </div>
+</div></section>
+
+<section class="blk" id="monthly"><div class="wrap">
+  <div class="sec-h"><div><h2>Monthly bundles</h2><p>Posting every week? Once you know you like my edits, bundle a month of them. One price, your slot is kept for you, and every clip costs less.</p></div><span class="status slots"><b>4 of 4</b>&nbsp;monthly slots open</span></div>
+  <ol class="how">
+    <li><div><b>Pick a plan and size</b><span>Pay for the month upfront</span></div></li>
+    <li><div><b>Send VODs or timestamps</b><span>Whenever you stream, on Discord</span></div></li>
+    <li><div><b>Get clips every week</b><span>Unused clips roll over one month</span></div></li>
+  </ol>
+  <div class="plans">
+    <article class="plan starter" data-plan="starter">
+      <div class="plan-top"><div><span class="tag">Save about 15%</span><h3>Starter Clip<br>Retainer</h3><p class="for">For streamers starting on Shorts and TikTok, streaming once or twice a week.</p></div></div>
+      <div class="size" role="group" aria-label="Clips per month"><span class="ui">Clips a month</span>
+        <button class="tab" type="button" aria-pressed="false" data-n="8">8</button><button class="tab" type="button" aria-pressed="true" data-n="10">10</button><button class="tab" type="button" aria-pressed="false" data-n="12">12</button></div>
+      <div class="counts"><div class="cnt"><b data-k="shorts">10</b><span class="ui">Shorts</span></div><div class="plus">+</div><div class="cnt"><b data-k="thumbs">10</b><span class="ui">Thumbnails</span></div></div>
+      <div class="price"><b data-k="price">PHP 12,500</b><span class="per ui">/ month</span><span class="usd" data-k="usd">≈ $197</span><p class="save" data-k="save">Save PHP 2,500 vs single edits</p></div>
+      <dl class="facts"><div><dt>Each short</dt><dd>Up to 1 min, 9:16</dd></div><div><dt>Revisions</dt><dd>Unlimited minor, 2 major</dd></div><div><dt>Delivery</dt><dd>Weekly batches</dd></div><div><dt>Unused clips</dt><dd>Roll over 1 month</dd></div></dl>
+      <a class="btn gold" href="#">Pick Starter</a>
+    </article>
+    <article class="plan growth" data-plan="growth">
+      <div class="plan-top"><div><span class="tag">Shorts + YouTube</span><h3>Growth Streamer<br>Retainer</h3><p class="for">For weekly streamers who want Shorts <em>and</em> a YouTube channel with highlight videos.</p></div></div>
+      <div class="size" role="group" aria-label="Clips per month"><span class="ui">Clips a month</span>
+        <button class="tab" type="button" aria-pressed="false" data-n="16">16</button><button class="tab" type="button" aria-pressed="true" data-n="18">18</button><button class="tab" type="button" aria-pressed="false" data-n="20">20</button></div>
+      <div class="counts"><div class="cnt"><b data-k="shorts">18</b><span class="ui">Shorts</span></div><div class="plus">+</div><div class="cnt"><b data-k="hl">3</b><span class="ui">Highlights</span></div><div class="plus">+</div><div class="cnt"><b data-k="thumbs">21</b><span class="ui">Thumbnails</span></div></div>
+      <div class="price"><b data-k="price">PHP 32,000</b><span class="per ui">/ month</span><span class="usd" data-k="usd">≈ $505</span><p class="save" data-k="save">Save PHP 5,500 vs single edits</p></div>
+      <dl class="facts"><div><dt>Each highlight</dt><dd>8 to 15 min, 16:9</dd></div><div><dt>Revisions</dt><dd>Unlimited minor, 2 major</dd></div><div><dt>Delivery</dt><dd>Weekly batches</dd></div><div><dt>Unused clips</dt><dd>Roll over 1 month</dd></div></dl>
+      <a class="btn gold" href="#">Pick Growth</a>
+    </article>
+  </div>
+  <p class="plans-note">Not sure which one fits? <a href="#">Message me on Discord</a> and tell me how often you stream.</p>
+</div></section>
+
+
+
+<section class="blk" id="hub"><div class="wrap">
+  <div class="sec-h"><div><h2>Creator Hub</h2><p>Give your community a home: your lore, your commission prices, your best clips and every link, on a site that looks like you. The site you are on is one.</p></div><span class="status">Open</span></div>
+  <ol class="steps"><li>Brief</li><li>Design</li><li>Build</li><li>Launch</li></ol>
+  <div class="tiers">
+    <article class="tier"><h3>Link Hub</h3><p class="who">One page for your links, schedule and latest clips.</p><div class="pr"><b>$60</b><span>≈ ₱3,800</span></div>
+      <ul><li>1 custom page</li><li>Free hosting on a free subdomain</li><li>2 revision rounds</li><li>5 to 10 days</li></ul><a class="btn line" href="#"><span>Start a brief</span></a></article>
+    <article class="tier pop"><span class="tag">Best for VTubers</span><h3>Creator Portfolio</h3><p class="who">Lore and about, a clip wall from YouTube, TikTok and Twitch, and a contact form.</p><div class="pr"><b>$200</b><span>≈ ₱12,500</span></div>
+      <ul><li>3 to 4 pages</li><li>Clip grid and contact form</li><li>Help connecting your domain</li><li>2 revision rounds, 14 days of fixes</li><li>2 to 3 weeks</li></ul><a class="btn signal" href="#">Start a brief</a></article>
+    <article class="tier"><h3>Full Creator Hub</h3><p class="who">Lore, a commission page with your prices, filterable clips and animation.</p><div class="pr"><b>$450</b><span>≈ ₱28,000</span></div>
+      <ul><li>5 to 7 pages, mockup first</li><li>Commission and pricing page</li><li>Domain, hosting and analytics set up</li><li>3 revision rounds, 30 days of support</li><li>3 to 5 weeks</li></ul><a class="btn line" href="#"><span>Start a brief</span></a></article>
+  </div>
+  <div class="care"><div><h3>Monthly care</h3><p>I keep your hub fresh: new clips, schedule and price changes, small fixes. Add it to any site.</p></div><b>$20 / month</b></div>
+  <p class="bigger">Bigger project, like a store or a web app? Message me and we'll scope it. Extra page $15 · Extra revision round $10 · Rush +50%.</p>
+</div></section>
+
+<section class="blk"><div class="wrap">
+  <div class="sec-h"><div><h2>Questions</h2></div></div>
+  <div class="faq">
+    <details open><summary>Do I need a monthly plan?</summary><p>No. Commission one edit at a time for as long as you like. Bundles are there for when you post every week and want to save.</p></details>
+    <details><summary>How do I pay for a monthly bundle?</summary><p>Upfront, once a month, before that month's work starts. Your slot is held for you as long as the plan continues.</p></details>
+    <details><summary>What if I stream less one month?</summary><p>Clips you don't use roll over to the next month, once. After that they expire.</p></details>
+    <details><summary>Can I switch plans or sizes?</summary><p>Yes, from the next month. Tell me before your next payment.</p></details>
+    <details><summary>What counts as a minor or major revision?</summary><p>Minor is small fixes like a caption or a cut. Major is a new direction for the clip. The full rules are in the Terms.</p></details>
+  </div>
+</div></section>
+
+<section class="close"><div class="wrap"><h2 class="name">Ready to <em>clip?</em></h2><div class="acts"><a class="btn" href="#single">Commission an edit</a><a class="btn line" href="#"><span>Say hi on Discord</span></a></div></div></section>
+</div>
+<script>
+const P = {
+  starter: { 8: [8, 0, 8, 10000, 158, 2000], 10: [10, 0, 10, 12500, 197, 2500], 12: [12, 0, 12, 15000, 237, 3000] },
+  growth: { 16: [16, 2, 18, 26500, 418, 4500], 18: [18, 3, 21, 32000, 505, 5500], 20: [20, 4, 24, 37500, 592, 6500] },
+};
+const fmt = (n) => n.toLocaleString('en-US');
+document.querySelectorAll('.plan').forEach((card) => {
+  const plan = P[card.dataset.plan];
+  card.querySelectorAll('[data-n]').forEach((b) => b.addEventListener('click', () => {
+    card.querySelectorAll('[data-n]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    const [s, h, t, price, usd, save] = plan[b.dataset.n];
+    const set = (k, v) => { const el = card.querySelector(`[data-k="${k}"]`); if (el) el.textContent = v; };
+    set('shorts', s); set('hl', h); set('thumbs', t); set('price', `PHP ${fmt(price)}`); set('usd', `≈ $${usd}`); set('save', `Save PHP ${fmt(save)} vs single edits`);
+  }));
+});
+</script>
+</body></html>

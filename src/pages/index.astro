@@ -12,6 +12,7 @@ const clips = await loadClips();
 const featured = hubClips(clips).slice(0, 7);
 const start = Math.max(0, featured.findIndex((clip) => clip.heroFeatured));
 const editing = await loadService('editing');
+const web = (await loadService('web-design')).data;
 const turnaround = editing.data.compare.find((row) => row.feature === 'Turnaround')?.values[0]?.replace(/ days?$/, ' d').replace(' to ', '–');
 const tagline = site.role.replace(/^Short-form\s+/i, '');
 const art = site.characterArt;
@@ -38,11 +39,11 @@ const art = site.characterArt;
           <p class="kicker ui" data-rise><span class="slashes"></span><span>Professor Number <b>67</b></span></p>
           <p class="pre" data-rise style="--i:1">Meet the editor!</p>
           <h1 class="name" id="intro-title" data-rise style="--i:2"><span>Katou</span></h1>
-          <div class="tags" data-rise style="--i:3"><span class="t1">Video editor</span><span class="t2">UI/UX Developer</span>{status.editing !== 'closed' && <span class="t3"><i class="live"></i>Commissions open</span>}</div>
+          <div class="tags" data-rise style="--i:3"><span class="t1">VTuber clip editor</span><span class="t2">Creator websites</span>{status.editing !== 'closed' && <span class="t3"><i class="live"></i>Commissions open</span>}</div>
           <p class="tagline" data-rise style="--i:4">{tagline}</p>
           <div class="skills" data-rise style="--i:5" aria-label="Services">
-            <a class="skill" href="/pricing#ed-sec"><span class="dia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg></span><b>Editing<small>{labelFor(status.editing)}</small></b></a>
-            <a class="skill" href="/pricing#web-sec"><span class="dia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg></span><b>UI/UX Developer<small>{labelFor(status.webDesign)}</small></b></a>
+            <a class="skill" href="/pricing#edits"><span class="dia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg></span><b>Video editing<small>{status.editing === 'closed' ? labelFor(status.editing) : `From ${editing.data.fromPrice}`}</small></b></a>
+            <a class="skill" href="/pricing#hub"><span class="dia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg></span><b>Creator websites<small>{status.webDesign === 'closed' ? labelFor(status.webDesign) : `From ${web.fromPrice}`}</small></b></a>
           </div>
           <div class="actions" data-rise style="--i:6">
             <a class="btn" href="/works"><span class="tri"></span>View works</a>
