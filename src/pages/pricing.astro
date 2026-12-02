@@ -3,20 +3,103 @@ import Site from '../layouts/Site.astro';
 import '../styles/pricing.css';
 import { status, labelFor } from '../data/status';
 import { loadService } from '../lib/services';
+import { loadClips } from '../lib/clips';
 import { pricing, slots, php, filled, type Row } from '../data/pricing';
 import { socials } from '../data/site';
 
+// Pricing works like a VGen profile: services sit in category groups as cards, and a card opens a window with
+// a scrolling wall of matching samples (they play in place) next to the details and the request button.
 const editing = (await loadService('editing')).data;
 const web = (await loadService('web-design')).data;
 const short = editing.tiers[0];
-const shortRows: Row[] = editing.compare.map((row) => [row.feature, row.values[0]]);
-const addon = (price: string) => (/^[+$≈]/.test(price) ? price : `+ ${price}`);
 const closed = (key: 'editing' | 'webDesign') => status[key] === 'closed';
 const editCta = (label: string) => (closed('editing') ? 'Join the waitlist' : label);
 const bundleCta = (label: string) => (slots.open === 0 || closed('editing') ? 'Join the waitlist' : label);
 const webCta = (label: string) => (closed('webDesign') ? 'Join the waitlist' : label);
 const contact = (service: string) => `/contact?service=${service}`;
 const discord = socials.find((s) => s.id === 'discord')?.href ?? '/contact';
+
+// ---- Samples, from the Works clips ----
+const clips = await loadClips();
+const cleanTitle = (t: string) => t.replace(/\s*#\S+/g, '').trim() || t;
+const shorts = clips.filter((c) => !c.wide).map((c) => c.id);
+const longs = (cat: string) => clips.filter((c) => c.wide && c.longFormCategory === cat).map((c) => c.id);
+const normal = longs('normal'), vlogs = longs('vlogs'), mvs = longs('mvs');
+const byId = new Map(clips.map((c) => [c.id, c]));
+
+type Group = [string, string[]];
+interface Service {
+  id: string; group: string; name: string; blurb: string; accent: 'gold' | 'blue' | 'pink' | 'signal'; tag?: string;
+  price?: string; unit?: string; usd?: string; from?: boolean;
+  sizes?: { shorts: number; thumbnails: number; price: number; usd: number; save: number }[]; start?: number;
+  calc?: { normal: number; retention: number };
+  facts?: Row[]; includes?: string[]; note?: string; addons?: { name: string; price: string }[]; take?: string[]; dont?: string[];
+  process?: string[]; proof?: string;
+  cta: string; href: string; samples: { kind: 'short' | 'video'; groups: Group[] } | null;
+}
+const ed = Object.fromEntries(pricing.edits.map((e) => [e.id, e]));
+const services: Service[] = [
+  {
+    id: 'short', group: 'Short form', name: short.name, blurb: pricing.shortBlurb, accent: 'gold', tag: 'Start here',
+    price: short.price, unit: short.unit, usd: pricing.shortUsd,
+    facts: filled(editing.compare.map((r) => [r.feature, r.values[0]] as Row)), includes: short.points,
+    addons: editing.addons, take: editing.take, dont: editing.dont,
+    cta: editCta('Commission a short'), href: contact('short-edit'), samples: { kind: 'short', groups: [['All shorts', shorts]] },
+  },
+  {
+    id: 'video', group: 'Long form', name: ed.video.name, blurb: ed.video.who, accent: 'blue',
+    price: ed.video.price, unit: ed.video.unit, usd: ed.video.usd, from: ed.video.from,
+    calc: { normal: 500, retention: 1000 }, facts: filled(ed.video.rows as Row[]), note: ed.video.note,
+    cta: editCta(ed.video.cta), href: contact(ed.video.contact),
+    samples: { kind: 'video', groups: ([['Normal edits', normal], ['Vlogs', vlogs]] as Group[]).filter(([, ids]) => ids.length) },
+  },
+  {
+    id: 'mv', group: 'Long form', name: ed.mv.name, blurb: ed.mv.who, accent: 'pink',
+    price: ed.mv.price, unit: ed.mv.unit, usd: ed.mv.usd, from: ed.mv.from, facts: filled(ed.mv.rows as Row[]), note: ed.mv.note,
+    cta: editCta(ed.mv.cta), href: contact(ed.mv.contact), samples: { kind: 'video', groups: [['Music videos', mvs]] },
+  },
+  ...pricing.bundles.map((b): Service => ({
+    id: b.id, group: 'Monthly bundles', name: b.name, blurb: b.who, accent: 'signal', tag: b.tag,
+    sizes: b.sizes, start: b.start, facts: filled(b.rows as Row[]), note: b.note,
+    cta: bundleCta(b.cta), href: contact(b.contact),
+    samples: { kind: 'short', groups: b.id === 'growth' ? [['Shorts', shorts], ['YouTube videos', [...normal, ...vlogs]]] : [['Shorts', shorts]] },
+  })),
+  ...web.tiers.map((t, i): Service => {
+    const copy = pricing.hub.tiers[i];
+    return {
+      id: ['link-hub', 'creator-portfolio', 'full-hub'][i] ?? `hub-${i}`, group: 'Creator Hub', name: copy?.name ?? t.name,
+      blurb: copy?.who ?? '', accent: 'pink', tag: copy?.tag, price: t.price, usd: t.approx, unit: 'site',
+      includes: copy?.points ?? t.points, process: web.process, proof: web.proof,
+      cta: webCta('Start a brief'), href: contact(web.contactService), samples: null,
+    };
+  }),
+];
+
+const sampleIds = (s: Service) => s.samples?.groups.flatMap(([, ids]) => ids) ?? [];
+const used = new Set(services.flatMap(sampleIds));
+const data = {
+  services: Object.fromEntries(services.map((s) => [s.id, s])),
+  clips: Object.fromEntries([...used].map((id) => {
+    const c = byId.get(id)!;
+    return [id, { title: cleanTitle(c.title), creator: c.creator, handle: c.channelHandle, url: c.youtube, poster: c.poster, wide: c.wide, private: c.youtubePrivate }];
+  })),
+  slots,
+};
+const json = JSON.stringify(data).replace(/</g, '\\u003c');
+
+const groups = [
+  { id: 'short-form', name: 'Short form', lead: 'One clip from your stream, cut for Shorts and TikTok. Pay per edit, no plan needed.' },
+  { id: 'long-form', name: 'Long form', lead: 'Full YouTube videos and music videos, priced by length or quoted.' },
+  { id: 'monthly-bundles', name: 'Monthly bundles', lead: 'Posting every week? Once you like my edits, bundle a month of them. One price, your slot is kept, and every clip costs less.' },
+  { id: 'creator-hub', name: 'Creator Hub', lead: pricing.hub.intro },
+];
+const cover = (s: Service) => {
+  const ids = sampleIds(s);
+  if (!s.samples) return { kind: 'hub' as const, imgs: [] as string[], n: 0 };
+  if (s.id === 'growth') return { kind: 'shorts' as const, imgs: [...ids.slice(5, 8), normal[0]].filter(Boolean).map((id) => byId.get(id)!.poster), n: ids.length };
+  if (s.samples.kind === 'short') return { kind: 'shorts' as const, imgs: ids.slice(0, 5).map((id) => byId.get(id)!.poster), n: ids.length };
+  return { kind: ids.length >= 4 ? 'grid' as const : 'one' as const, imgs: ids.slice(0, ids.length >= 4 ? 4 : 1).map((id) => byId.get(id)!.poster), n: ids.length };
+};
 ---
 <Site page="pricing" title="Pricing" description="Video edits for VTubers from PHP 1,000, monthly clip bundles, and creator websites.">
   <main class="page on" id="p-pricing">
@@ -26,131 +109,82 @@ const discord = socials.find((s) => s.id === 'discord')?.href ?? '/contact';
           <div class="ph-title"><p class="kicker ui"><span class="slashes"></span><span>Services</span></p><h1 class="name">Pricing</h1></div>
           <div class="px-head-side">
             <span class="status">Commissions {labelFor(status.editing).toLowerCase()}</span>
-            <nav class="svc-tabs" aria-label="Jump to"><a class="tab on" href="#edits">Edits</a><a class="tab" href="#bundles">Monthly bundles</a><a class="tab" href="#hub">Creator Hub <span class="px-tab-sub">websites</span></a></nav>
+            <nav class="svc-tabs" aria-label="Jump to">{groups.map((g, i) => <a class:list={['tab', i === 0 && 'on']} href={`#${g.id}`}>{g.name}</a>)}</nav>
           </div>
         </div>
+        <p class="px-intro">Pick a service to see what it includes and watch the edits I made for it.</p>
       </div>
     </section>
 
-    <!-- Each .px-screen fills the window under the navbar, and its content is scaled down if it would not fit (see the script). -->
-    <section class="px-sec px-screen" id="edits" data-fit="first" aria-labelledby="edits-title">
-      <div class="wrap px-fit">
-        <div class="px-sec-h" data-rise style="--i:1"><h2 id="edits-title">Video editing</h2><p>Pay per edit, no plan needed. Send one stream, get one edit back, and see how I cut your content.</p></div>
-        <div class="px-eds px-row">
-          <article class="px-ed px-gold" data-rise style="--i:2">
-            <span class="px-tag">Start here</span>
-            <h3>{short.name}</h3>
-            <p class="px-who">{pricing.shortBlurb}</p>
-            <div class="px-pr"><b>{short.price}</b><span class="ui">/ {short.unit}</span><span class="px-usd">{pricing.shortUsd}</span></div>
-            <dl class="px-grid">{filled(shortRows).map(([k, v]) => <div><dt class="ui">{k}</dt><dd>{v}</dd></div>)}</dl>
-            <a class="btn gold" href={contact('short-edit')}>{editCta('Commission a short')}</a>
-          </article>
-          {pricing.edits.map((ed, n) => (
-            <article class:list={['px-ed', ed.id === 'mv' && 'px-quote']} data-rise style={`--i:${3 + n}`}>
-              <h3>{ed.name}</h3>
-              <p class="px-who">{ed.who}</p>
-              <div class="px-pr">{ed.from && <span class="ui px-from">From</span>}<b>{ed.price}</b><span class="ui">/ {ed.unit}</span>{ed.usd && <span class="px-usd">{ed.usd}</span>}</div>
-              <dl class="px-grid">{filled(ed.rows).map(([k, v]) => <div><dt class="ui">{k}</dt><dd>{v}</dd></div>)}</dl>
-              {ed.note && <p class="px-who px-small">{ed.note}</p>}
-              <a class="btn line" href={contact(ed.contact)}><span>{editCta(ed.cta)}</span></a>
-            </article>
-          ))}
-        </div>
-        <p class="px-swipe ui" aria-hidden="true">Swipe to see all 3 →</p>
-      </div>
-    </section>
-    <section class="px-band" aria-label="Add-ons and what I take">
-      <div class="wrap px-more">
-        {editing.addons.length > 0 && (
-          <div><p class="ui px-lbl">Add-ons</p>{editing.addons.map((a) => <div class="addon-row"><span>{a.name}</span><span>{addon(a.price)}</span></div>)}</div>
-        )}
-        <div><p class="ui px-lbl">I take</p><div class="px-chips">{editing.take.map((t) => <span>{t}</span>)}</div></div>
-        {editing.dont.length > 0 && <div><p class="ui px-lbl">I don't take</p><div class="px-chips px-no">{editing.dont.map((t) => <span>{t}</span>)}</div></div>}
+    {groups.map((g) => {
+      const items = services.filter((s) => s.group === g.name);
+      return (
+        <section class="px-grp" id={g.id} aria-labelledby={`${g.id}-h`}>
+          <div class="wrap">
+            <header class="px-grp-h">
+              <h2 id={`${g.id}-h`}>{g.name}</h2>
+              {g.id === 'monthly-bundles' && <span class:list={['status', slots.open === 0 && 'px-full']}><b>{slots.open} of {slots.total}</b>&nbsp;monthly slots open</span>}
+              {g.id === 'creator-hub' && <span class="px-sub ui">Websites · {labelFor(status.webDesign)}</span>}
+              <p>{g.lead}</p>
+            </header>
+            <div class:list={['px-list', `n${items.length}`]}>
+              {items.map((s) => {
+                const c = cover(s);
+                const label = s.samples ? 'Details & samples' : 'See details';
+                const facts = s.facts?.length ? s.facts.slice(0, 3).map(([k, v]) => `${k}: ${v}`) : (s.includes ?? []).slice(0, 3);
+                return (
+                  <article class:list={['px-svc', `acc-${s.accent}`]} id={`card-${s.id}`}>
+                    <button class="px-hit" type="button" data-open={s.id} aria-label={`${s.name}: ${label}`}></button>
+                    {c.kind === 'hub'
+                      ? <div class="px-cv px-cv-hub" aria-hidden="true"><div class="px-cv-dots"><i></i><i></i><i></i></div><div class="px-cv-steps">{s.process?.map((p) => <span>{p}</span>)}</div></div>
+                      : <div class:list={['px-cv', `px-cv-${c.kind}`]}>
+                          {c.imgs.map((src, i) => <img src={src} alt="" loading="lazy" decoding="async" class:list={[s.id === 'growth' && i === 3 && 'wide']} />)}
+                          <span class="px-count ui"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" /></svg>{c.n} sample{c.n === 1 ? '' : 's'}</span>
+                        </div>}
+                    <div class="px-info">
+                      <div class="px-top">{s.tag && <span class="px-tag">{s.tag}</span>}<span class="px-open ui">{s.group === 'Creator Hub' ? labelFor(status.webDesign) : labelFor(status.editing)}</span></div>
+                      <h3>{s.name}</h3>
+                      <p class="px-who">{s.blurb}</p>
+                      <div class="px-pr">
+                        {s.sizes
+                          ? <><span class="ui">From</span><b>{php(s.sizes[0].price)}</b><span class="ui">/ month</span></>
+                          : <>{s.from && <span class="ui">From</span>}<b>{s.price}</b><span class="ui">/ {s.unit}</span>{s.usd && <span class="px-usd">{s.usd}</span>}</>}
+                      </div>
+                      <ul class="px-mini">{facts.map((f) => <li>{f}</li>)}</ul>
+                      <span class="px-more ui" aria-hidden="true">{label}<svg viewBox="0 0 16 16"><path d="M5 3l5 5-5 5" /></svg></span>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+            {g.id === 'monthly-bundles' && (
+              <div class="px-box px-how-box">
+                <ol class="px-how">{pricing.steps.map(([title, sub]) => <li><div><b>{title}</b><span>{sub}</span></div></li>)}</ol>
+                <p class="px-note">Not sure which one fits? <a href={discord} target="_blank" rel="noopener noreferrer">Message me on Discord</a> and tell me how often you stream.</p>
+              </div>
+            )}
+            {g.id === 'creator-hub' && (
+              <>
+                <div class="px-box px-care"><div><h3>{pricing.hub.care.name}</h3><p>{pricing.hub.care.text}</p></div><b>{pricing.hub.care.price}</b></div>
+                <p class="px-note">{pricing.hub.bigger} {web.addons.filter((a) => !/maintenance/i.test(a.name)).map((a) => `${a.name} ${a.price}`).join(' · ')}.</p>
+              </>
+            )}
+          </div>
+        </section>
+      );
+    })}
+
+    <section class="px-grp" aria-label="Add-ons and what I take">
+      <div class="wrap px-more-grid">
+        {editing.addons.length > 0 && <div class="px-box"><p class="ui px-lbl">Add-ons</p>{editing.addons.map((a) => <div class="addon-row"><span>{a.name}</span><span>+ {a.price}</span></div>)}</div>}
+        <div class="px-box"><p class="ui px-lbl">I take</p><div class="px-chips">{editing.take.map((t) => <span>{t}</span>)}</div></div>
+        {editing.dont.length > 0 && <div class="px-box"><p class="ui px-lbl">I don't take</p><div class="px-chips px-no">{editing.dont.map((t) => <span>{t}</span>)}</div></div>}
       </div>
     </section>
 
-    <section class="px-sec px-screen" id="bundles" data-fit aria-labelledby="bundles-title">
-      <div class="wrap px-fit">
-        <div class="px-sec-h">
-          <h2 id="bundles-title">Monthly bundles</h2>
-          <p>Posting every week? Once you like my edits, bundle a month of them. One price, your slot is kept, and every clip costs less.</p>
-          <span class:list={['status', slots.open === 0 && 'px-full']}><b>{slots.open} of {slots.total}</b>&nbsp;monthly slots open</span>
-        </div>
-        <div class="px-plans px-row">
-          {pricing.bundles.map((b) => {
-            const s = b.sizes[b.start];
-            return (
-              <article class:list={['px-plan', `px-${b.id}`]} data-bundle={JSON.stringify(b.sizes)}>
-                <span class="px-tag">{b.tag}</span>
-                <h3>{b.name}</h3>
-                <p class="px-who">{b.who}</p>
-                <div class="px-size" role="group" aria-label={`${b.name}: clips a month`}>
-                  <span class="ui">Clips a month</span>
-                  {b.sizes.map((size, i) => <button class="tab" type="button" aria-pressed={String(i === b.start)} data-size={i}>{size.shorts}</button>)}
-                </div>
-                <div class="px-counts" aria-live="polite">
-                  <div class="px-cnt"><b data-k="shorts">{s.shorts}</b><span class="ui">Shorts</span></div>
-                  {s.highlights > 0 && <><div class="px-plus" aria-hidden="true">+</div><div class="px-cnt"><b data-k="highlights">{s.highlights}</b><span class="ui">Highlights</span></div></>}
-                  <div class="px-plus" aria-hidden="true">+</div>
-                  <div class="px-cnt"><b data-k="thumbnails">{s.thumbnails}</b><span class="ui">Thumbnails</span></div>
-                </div>
-                {b.note && <p class="px-swap">{b.note}</p>}
-                <div class="px-price" aria-live="polite">
-                  <div><b data-k="price">{php(s.price)}</b><span class="ui">/ month</span><span class="px-usd" data-k="usd">≈ ${s.usd}</span>
-                    <p class="px-save" data-k="save">Save {php(s.save)} vs single edits</p></div>
-                  <a class="btn gold" href={contact(b.contact)}>{bundleCta(b.cta)}</a>
-                </div>
-                <ul class="px-terms">{filled(b.rows as Row[]).map(([k, v]) => <li><span>{k}:</span>&nbsp;{v}</li>)}</ul>
-              </article>
-            );
-          })}
-        </div>
-        <p class="px-swipe ui" aria-hidden="true">Swipe to see both →</p>
-      </div>
-    </section>
-    <section class="px-band" aria-label="How monthly bundles work">
-      <div class="wrap">
-        <ol class="px-how">{pricing.steps.map(([title, sub]) => <li><div><b>{title}</b><span>{sub}</span></div></li>)}</ol>
-        <p class="px-note">Not sure which one fits? <a href={discord} target="_blank" rel="noopener noreferrer">Message me on Discord</a> and tell me how often you stream.</p>
-      </div>
-    </section>
-
-    <section class="px-sec px-screen" id="hub" data-fit aria-labelledby="hub-title">
-      <div class="wrap px-fit">
-        <div class="px-sec-h">
-          <h2 id="hub-title">Creator Hub <span class="px-h2-sub">Website design &amp; development</span></h2>
-          <p>{pricing.hub.intro}</p>
-          <span class="status">{labelFor(status.webDesign)}</span>
-        </div>
-        {web.process && <ol class="px-steps" aria-label="How a website is made">{web.process.map((s) => <li>{s}</li>)}</ol>}
-        <div class="px-tiers px-row">
-          {web.tiers.map((t, i) => {
-            const copy = pricing.hub.tiers[i];
-            return (
-              <article class:list={['px-tier', copy?.tag && 'px-pop']}>
-                {copy?.tag && <span class="px-tag">{copy.tag}</span>}
-                <h3>{copy?.name ?? t.name}</h3>
-                {copy?.who && <p class="px-who">{copy.who}</p>}
-                <div class="px-pr"><b>{t.price}</b>{t.approx && <span class="px-usd">{t.approx}</span>}</div>
-                <ul>{(copy?.points ?? t.points).map((p) => <li>{p}</li>)}</ul>
-                {copy?.tag
-                  ? <a class="btn signal" href={contact(web.contactService)}>{webCta('Start a brief')}</a>
-                  : <a class="btn line" href={contact(web.contactService)}><span>{webCta('Start a brief')}</span></a>}
-              </article>
-            );
-          })}
-        </div>
-        <p class="px-swipe ui" aria-hidden="true">Swipe to see all 3 →</p>
-        <div class="px-care"><div><h3>{pricing.hub.care.name}</h3><p>{pricing.hub.care.text}</p></div><b>{pricing.hub.care.price}</b></div>
-      </div>
-    </section>
-    <section class="px-band" aria-label="Bigger website projects">
-      <div class="wrap"><p class="px-note" style="margin:0">{pricing.hub.bigger} {web.addons.filter((a) => !/maintenance/i.test(a.name)).map((a) => `${a.name} ${a.price}`).join(' · ')}.</p></div>
-    </section>
-
-    <section class="px-sec" aria-labelledby="faq-title">
+    <section class="px-grp" aria-labelledby="faq-title">
       <div class="wrap px-faq-wrap">
-        <div class="px-sec-h"><h2 id="faq-title">Questions</h2></div>
+        <header class="px-grp-h"><h2 id="faq-title">Questions</h2></header>
         <div class="px-faq">
           {pricing.faq.map(([q, a], i) => (
             <details open={i === 0}><summary>{q}</summary><p>{a}{/Terms/.test(a) && <> <a href="/terms#revisions">Read the Terms</a></>}</p></details>
@@ -165,67 +199,190 @@ const discord = socials.find((s) => s.id === 'discord')?.href ?? '/contact';
         <div class="px-acts"><a class="btn" href={contact('short-edit')}>{editCta('Commission an edit')}</a><a class="btn line" href={discord} target="_blank" rel="noopener noreferrer"><span>Say hi on Discord</span></a></div>
       </div>
     </section>
+
+    <dialog class="px-dlg" id="px-dlg" aria-labelledby="px-m-title"><div class="px-m" id="px-m"></div></dialog>
+    <script type="application/json" id="px-data" set:html={json}></script>
   </main>
 </Site>
 
 <script>
-  // ---- Fit each screen section to the window ----
-  // A section fills the space under the navbar (the first one also leaves room for the page header).
-  // If its content is taller than that, it scales down a little, then drops the optional blurbs (.px-tight)
-  // and scales further, never below 72% (56% on very short windows). Runs on load, on resize and once the fonts are in. Phones swipe the card rows sideways.
-  const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-fit]'));
-  const bar = document.querySelector<HTMLElement>('.bar');
-  const head = document.querySelector<HTMLElement>('#p-pricing .page-head');
-  function fit() {
-    const top = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
-    sections.forEach((sec) => {
-      const box = sec.querySelector<HTMLElement>('.px-fit');
-      if (!box) return;
-      box.style.zoom = '';
-      sec.classList.remove('px-tight');
-      sec.style.minHeight = '';
-      // Layout px per screen px inside this section (the page itself is zoomed by --ui-scale).
-      const rect = sec.getBoundingClientRect();
-      const toLayout = rect.height ? sec.offsetHeight / rect.height : 1;
-      const room = innerHeight - top - (sec.dataset.fit === 'first' && head ? head.getBoundingClientRect().height : 0);
-      sec.style.minHeight = `${Math.floor(room * toLayout)}px`;
-      const need = () => box.getBoundingClientRect().height;
-      // A small shrink keeps the blurbs; only a short window loses them. Very short windows (a phone held
-      // sideways) may scale further so nothing is cut off.
-      if (room / need() < .9) sec.classList.add('px-tight');
-      const scale = Math.max(innerHeight < 520 ? .56 : .72, Math.min(1, (room - 4) / need()));
-      if (scale < 1) box.style.zoom = String(Math.floor(scale * 100) / 100);
-    });
+  interface Clip { title: string; creator: string; handle: string; url: string; poster: string; wide: boolean; private: boolean }
+  interface Size { shorts: number; thumbnails: number; price: number; usd: number; save: number }
+  interface Service {
+    id: string; group: string; name: string; blurb: string; accent: string; tag?: string; price?: string; unit?: string; usd?: string; from?: boolean;
+    sizes?: Size[]; start?: number; calc?: { normal: number; retention: number }; facts?: [string, string][]; includes?: string[]; note?: string;
+    addons?: { name: string; price: string }[]; take?: string[]; dont?: string[]; process?: string[]; proof?: string;
+    cta: string; href: string; samples: { kind: 'short' | 'video'; groups: [string, string[]][] } | null;
   }
-  let raf = 0;
-  const queue = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit); };
-  fit();
-  addEventListener('resize', queue);
-  document.fonts?.ready.then(queue);
-
-  // ---- Bundle size picker: swaps the counts, price and savings in place ----
+  const D = JSON.parse(document.getElementById('px-data')!.textContent!) as { services: Record<string, Service>; clips: Record<string, Clip>; slots: { open: number; total: number } };
+  const dlg = document.querySelector<HTMLDialogElement>('#px-dlg')!;
+  const m = document.querySelector<HTMLElement>('#px-m')!;
+  const bar = document.querySelector<HTMLElement>('.bar');
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const php = (n: number) => `PHP ${n.toLocaleString('en-US')}`;
-  document.querySelectorAll<HTMLElement>('[data-bundle]').forEach((card) => {
-    const sizes = JSON.parse(card.dataset.bundle!) as { shorts: number; highlights: number; thumbnails: number; price: number; usd: number; save: number }[];
-    const set = (key: string, value: string) => { const el = card.querySelector(`[data-k="${key}"]`); if (el) el.textContent = value; };
-    card.querySelectorAll<HTMLButtonElement>('[data-size]').forEach((button) => button.addEventListener('click', () => {
-      card.querySelectorAll('[data-size]').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
-      const s = sizes[Number(button.dataset.size)];
-      set('shorts', String(s.shorts)); set('highlights', String(s.highlights)); set('thumbnails', String(s.thumbnails));
-      set('price', php(s.price)); set('usd', `≈ $${s.usd}`); set('save', `Save ${php(s.save)} vs single edits`);
-      const price = card.querySelector<HTMLElement>('.px-price');
-      if (price && !matchMedia('(prefers-reduced-motion: reduce)').matches) { price.classList.remove('bump'); void price.offsetWidth; price.classList.add('bump'); }
-    }));
-  });
+  // Same rate as the rest of the site: PHP 3,800 = $60.
+  const usd = (n: number) => `≈ $${Math.round((n * 60) / 3800)}`;
+  const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  const ytId = (url: string) => url.match(/(?:shorts\/|v=|youtu\.be\/)([\w-]{6,})/)?.[1] ?? '';
+  const dots: Record<string, string> = { Miu: '#ff9ec7', Chiseyi: '#ff5b34', Pidgeira: '#8fd4ff' };
+  const accents: Record<string, string> = { gold: 'var(--gold)', blue: '#8fb2ff', pink: 'var(--px-pink)', signal: 'var(--signal)' };
+  const play = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1v10l8.5-5z"/></svg>';
+  let opener: HTMLElement | null = null;
 
-  // ---- Jump tabs: highlight the section in view ----
+  function tile(id: string) {
+    const c = D.clips[id];
+    return `<a class="px-tile" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer" data-yt="${c.private ? '' : ytId(c.url)}" data-creator="${esc(c.creator)}" aria-label="Play ${esc(c.title)} by ${esc(c.creator)}">
+      <span class="px-tile-media"><img src="${esc(c.poster)}" alt="" loading="lazy" decoding="async"><span class="px-play">${play}</span></span>
+      <span class="px-tile-t">${esc(c.title)}</span><span class="px-tile-c" style="--dot:${dots[c.creator] ?? 'var(--mute)'}"><i></i>${esc(c.creator)} · ${esc(c.handle)}</span></a>`;
+  }
+
+  function samples(s: Service) {
+    if (!s.samples) {
+      return `<aside class="px-hub-side"><h3>How a site is made</h3><ol>${(s.process ?? []).map((p) => `<li>${esc(p)}</li>`).join('')}</ol>${s.proof ? `<p>${esc(s.proof)} You're looking at it.</p>` : ''}</aside>`;
+    }
+    const groups = s.samples.groups;
+    const all = groups.flatMap(([, ids]) => ids);
+    let filters: { name: string; ids: string[] }[] = groups.length > 1 ? groups.map(([name, ids]) => ({ name, ids })) : [];
+    if (!filters.length) {
+      const by: Record<string, string[]> = {};
+      all.forEach((id) => (by[D.clips[id].creator] ??= []).push(id));
+      if (Object.keys(by).length > 1) filters = Object.entries(by).map(([name, ids]) => ({ name, ids }));
+    }
+    const chips = filters.length
+      ? `<div class="px-ms-chips" role="group" aria-label="Filter samples"><button type="button" aria-pressed="true" data-f="">All<b>${all.length}</b></button>${filters.map((f) => `<button type="button" aria-pressed="false" data-f="${esc(f.name)}">${esc(f.name)}<b>${f.ids.length}</b></button>`).join('')}</div>`
+      : '';
+    const grid = (ids: string[]) => `<div class="px-ms-grid${D.clips[ids[0]]?.wide ? ' wide' : ''}${ids.length === 1 ? ' single' : ''}">${ids.map(tile).join('')}</div>`;
+    const body = groups.length > 1 ? groups.map(([name, ids]) => `<div class="px-ms-group" data-group="${esc(name)}"><p class="ui px-lbl">${esc(name)}</p>${grid(ids)}</div>`).join('') : grid(all);
+    const few = all.length === 1 ? `<div class="px-one-more"><b>1 sample so far</b>More on request. Ask me on Discord and I'll send what I can share.</div>` : '';
+    return `<section class="px-ms" aria-label="Samples"><div class="px-ms-h"><h3>Samples</h3><span class="ui">${all.length} edit${all.length === 1 ? '' : 's'} by me</span>${chips}</div>${body}${few}</section>`;
+  }
+
+  function details(s: Service) {
+    const out: string[] = [];
+    if (s.sizes) {
+      out.push(`<section><h4>Clips a month</h4><div class="px-seg" role="group" aria-label="Clips a month">${s.sizes.map((z, i) => `<button type="button" data-size="${i}" aria-pressed="${i === s.start}">${z.shorts}</button>`).join('')}</div>
+        <div class="px-counts" aria-live="polite"><div><b data-k="shorts"></b><span>Shorts</span></div><span class="px-plus">+</span><div><b data-k="thumbnails"></b><span>Thumbnails</span></div></div><p class="px-save" data-k="save"></p></section>`);
+    }
+    if (s.calc) {
+      out.push(`<section><h4>Estimate your video</h4><div class="px-calc">
+        <div class="px-seg" role="group" aria-label="Edit style"><button type="button" data-style="normal" aria-pressed="true">Normal</button><button type="button" data-style="retention" aria-pressed="false">High-retention</button></div>
+        <div class="px-calc-row"><label for="px-mins" class="ui">Length</label><span class="px-step"><button type="button" data-step="-1" aria-label="One minute less">−</button><input id="px-mins" type="number" min="1" max="90" value="10" inputmode="numeric"><button type="button" data-step="1" aria-label="One minute more">+</button></span><span class="ui">min</span></div>
+        <div class="px-calc-out" aria-live="polite" data-k="calc"></div></div></section>`);
+    }
+    if (s.facts?.length) out.push(`<section><h4>Details</h4><dl class="px-grid">${s.facts.map(([k, v]) => `<div><dt class="ui">${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></section>`);
+    if (s.includes?.length) out.push(`<section><h4>Includes</h4><ul class="px-list-check">${s.includes.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></section>`);
+    if (s.note) out.push(`<p class="px-m-note">${esc(s.note)}</p>`);
+    if (s.addons?.length) out.push(`<section><h4>Add-ons</h4>${s.addons.map((a) => `<div class="addon-row"><span>${esc(a.name)}</span><span>+ ${esc(a.price)}</span></div>`).join('')}</section>`);
+    if (s.take?.length) out.push(`<section><h4>I take</h4><div class="px-chips">${s.take.map((t) => `<span>${esc(t)}</span>`).join('')}</div></section>`);
+    if (s.dont?.length) out.push(`<section><h4>I don't take</h4><div class="px-chips px-no">${s.dont.map((t) => `<span>${esc(t)}</span>`).join('')}</div></section>`);
+    return out.join('');
+  }
+
+  function render(s: Service) {
+    const price = s.sizes
+      ? `<b data-k="price"></b><span class="ui">/ month</span><span class="px-usd" data-k="usd"></span>`
+      : `${s.from ? '<span class="ui">From</span>' : ''}<b>${esc(s.price)}</b><span class="ui">/ ${esc(s.unit)}</span>${s.usd ? `<span class="px-usd">${esc(s.usd)}</span>` : ''}`;
+    const chips = [s.sizes ? `<span class="ok">${D.slots.open} of ${D.slots.total} monthly slots open</span>` : '', s.tag ? `<span>${esc(s.tag)}</span>` : ''].join('');
+    m.className = `px-m${s.samples ? '' : ' solo'}`;
+    m.style.setProperty('--mac', accents[s.accent] ?? 'var(--text)');
+    m.innerHTML = `
+      <button class="px-x" type="button" aria-label="Close"><svg viewBox="0 0 20 20"><path d="M4 4l12 12M16 4L4 16"/></svg></button>
+      ${samples(s)}
+      <div class="px-m-info">
+        <div class="px-m-head"><p class="ui px-crumb">${esc(s.group)}</p><h2 id="px-m-title">${esc(s.name)}</h2><div class="px-pr">${price}</div>${chips ? `<div class="px-m-chips">${chips}</div>` : ''}<p class="px-who">${esc(s.blurb)}</p></div>
+        <div class="px-m-body">${details(s)}</div>
+      </div>
+      <div class="px-m-foot"><div class="px-f-price"><b data-k="foot"></b><span data-k="footsub"></span></div><a class="btn ${s.accent === 'gold' ? 'gold' : 'signal'}" href="${esc(s.href)}">${esc(s.cta)}</a></div>`;
+    wire(s);
+  }
+
+  function wire(s: Service) {
+    const set = (k: string, v: string | number) => m.querySelectorAll(`[data-k="${k}"]`).forEach((el) => { el.textContent = String(v); });
+    m.querySelector('.px-x')!.addEventListener('click', () => dlg.close());
+    if (!s.sizes && !s.calc) { set('foot', s.price ?? ''); set('footsub', s.from ? `from, per ${s.unit}` : `per ${s.unit}`); }
+    if (s.sizes) {
+      const sizes = s.sizes;
+      const pick = (i: number) => {
+        const z = sizes[i];
+        m.querySelectorAll<HTMLElement>('[data-size]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.size) === i)));
+        set('shorts', z.shorts); set('thumbnails', z.thumbnails); set('price', php(z.price)); set('usd', `≈ $${z.usd}`);
+        set('save', `Save ${php(z.save)} vs single edits`); set('foot', php(z.price)); set('footsub', `${z.shorts} clips a month`);
+      };
+      m.querySelectorAll<HTMLElement>('[data-size]').forEach((b) => b.addEventListener('click', () => pick(Number(b.dataset.size))));
+      pick(s.start ?? 0);
+    }
+    if (s.calc) {
+      const rates = s.calc;
+      let style: 'normal' | 'retention' = 'normal';
+      const input = m.querySelector<HTMLInputElement>('#px-mins')!;
+      const clamp = () => Math.min(90, Math.max(1, Math.round(Number(input.value) || 1)));
+      const calc = () => {
+        const mins = clamp(), total = mins * rates[style];
+        m.querySelector('[data-k="calc"]')!.innerHTML = `${php(total)}<small>${usd(total)} · ${mins} min × ${php(rates[style])}</small>`;
+        set('foot', php(total)); set('footsub', `${mins}-min ${style === 'normal' ? 'normal' : 'high-retention'} edit`);
+      };
+      m.querySelectorAll<HTMLElement>('[data-style]').forEach((b) => b.addEventListener('click', () => {
+        style = b.dataset.style as typeof style;
+        m.querySelectorAll('[data-style]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        calc();
+      }));
+      m.querySelectorAll<HTMLElement>('[data-step]').forEach((b) => b.addEventListener('click', () => { input.value = String(Math.min(90, Math.max(1, clamp() + Number(b.dataset.step)))); calc(); }));
+      input.addEventListener('input', calc);
+      input.addEventListener('change', () => { input.value = String(clamp()); calc(); });
+      calc();
+    }
+    // Filter chips: by group (shorts / videos) or by creator.
+    m.querySelectorAll<HTMLButtonElement>('.px-ms-chips button').forEach((b) => b.addEventListener('click', () => {
+      m.querySelectorAll('.px-ms-chips button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      const f = b.dataset.f;
+      const groups = m.querySelectorAll<HTMLElement>('[data-group]');
+      if (groups.length) groups.forEach((g) => { g.hidden = !!f && g.dataset.group !== f; });
+      else m.querySelectorAll<HTMLElement>('.px-tile').forEach((t) => { t.hidden = !!f && t.dataset.creator !== f; });
+    }));
+    // A sample plays in place, like on VGen. Only one plays at a time.
+    m.querySelectorAll<HTMLAnchorElement>('.px-tile').forEach((t) => t.addEventListener('click', (e) => {
+      const id = t.dataset.yt;
+      if (!id) return;
+      e.preventDefault();
+      m.querySelectorAll('.px-tile-media iframe').forEach((f) => { f.closest('.px-tile')?.classList.remove('playing'); f.remove(); });
+      const f = document.createElement('iframe');
+      f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1`;
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.allowFullscreen = true;
+      f.title = t.querySelector('.px-tile-t')?.textContent ?? 'Video';
+      t.querySelector('.px-tile-media')!.append(f);
+      t.classList.add('playing');
+    }));
+  }
+
+  function open(id: string, from?: HTMLElement | null) {
+    const s = D.services[id];
+    if (!s) return;
+    opener = from ?? document.querySelector<HTMLElement>(`[data-open="${id}"]`);
+    render(s);
+    if (!dlg.open) dlg.showModal();
+    m.scrollTop = 0;
+    m.querySelector('.px-ms')?.scrollTo({ top: 0 });
+    m.querySelector('.px-m-info')?.scrollTo({ top: 0 });
+    if (location.hash !== `#${id}`) history.replaceState(null, '', `#${id}`);
+  }
+  document.querySelectorAll<HTMLElement>('[data-open]').forEach((b) => b.addEventListener('click', () => open(b.dataset.open!, b)));
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener('close', () => {
+    m.querySelectorAll('iframe').forEach((f) => f.remove());
+    if (D.services[location.hash.slice(1)]) history.replaceState(null, '', location.pathname + location.search);
+    opener?.focus({ preventScroll: true });
+  });
+  const fromHash = () => { const id = location.hash.slice(1); if (D.services[id]) open(id); };
+  addEventListener('hashchange', fromHash);
+  fromHash();
+
+  // ---- Jump tabs: highlight the group in view, glide to it on click (instant with reduced motion) ----
   const tabs = Array.from(document.querySelectorAll<HTMLAnchorElement>('.svc-tabs a'));
   const io = new IntersectionObserver((entries) => entries.forEach((e) => {
     if (e.isIntersecting) tabs.forEach((t) => t.classList.toggle('on', t.hash === `#${e.target.id}`));
   }), { rootMargin: '-40% 0px -55% 0px' });
   tabs.forEach((t) => { const el = document.querySelector(t.hash); if (el) io.observe(el); });
-
-  // ---- Jump tabs: glide down to the section (instant with reduced motion) ----
   let glide = 0;
   const ease = (t: number) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   tabs.forEach((tab) => tab.addEventListener('click', (event) => {
@@ -237,8 +394,7 @@ const discord = socials.find((s) => s.id === 'discord')?.href ?? '/contact';
     const barBottom = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
     const from = scrollY, to = Math.max(0, from + target.getBoundingClientRect().top - barBottom);
     cancelAnimationFrame(glide);
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { scrollTo({ top: to, behavior: 'instant' }); return; }
-    // Longer trips take a little longer, between 0.45 s and 0.9 s.
+    if (reduced()) { scrollTo({ top: to, behavior: 'instant' }); return; }
     const ms = Math.min(900, Math.max(450, Math.abs(to - from) * .45)), start = performance.now();
     const step = (now: number) => {
       const t = Math.min(1, (now - start) / ms);
@@ -247,6 +403,5 @@ const discord = socials.find((s) => s.id === 'discord')?.href ?? '/contact';
     };
     glide = requestAnimationFrame(step);
   }));
-  // A wheel or touch during the glide hands control back to the visitor.
   ['wheel', 'touchstart', 'keydown'].forEach((type) => addEventListener(type, () => cancelAnimationFrame(glide), { passive: true }));
 </script>
