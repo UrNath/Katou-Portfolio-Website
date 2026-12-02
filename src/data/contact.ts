@@ -1,5 +1,3 @@
-import raw from './contact.json';
-
 /** Contact form service options. Pricing buttons link to /contact?service=<value>. */
 export const contactServices = [
   { value: 'short-edit', label: 'Short edit' },
@@ -13,5 +11,3 @@ export const contactServices = [
 
 /** Older links used ?service=editing; it now means a short edit. */
 export const serviceAliases: Record<string, string> = { editing: 'short-edit' };
-
-export const guidelines = raw.guidelines;

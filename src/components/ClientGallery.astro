@@ -3,6 +3,7 @@ import BrandIcon from './BrandIcon.astro';
 import Icon from './Icon.astro';
 import SceneArt from './SceneArt.astro';
 import type { ClientProfile } from '../data/clients';
+import { discordName } from '../data/site';
 
 interface Reel { title: string; poster: string; preview: string; youtube: string }
 interface Props {
@@ -137,9 +138,15 @@ const socialLabel = { youtube: 'YouTube', discord: 'Discord', tiktok: 'TikTok' }
             {socialOrder.map((key) => (
               <li>
                 {profile.socials[key] ? (
-                  <a href={profile.socials[key]} target="_blank" rel="noopener noreferrer">
-                    <BrandIcon name={key} size={16} /> <span class="social-name">{socialLabel[key]}</span>
-                  </a>
+                  key === 'discord' ? (
+                    <a href="/contact" data-copy-discord={discordName(profile.socials[key])} aria-label={`Copy Discord username ${discordName(profile.socials[key])}`}>
+                      <BrandIcon name={key} size={16} /> <span class="social-name">{socialLabel[key]}</span>
+                    </a>
+                  ) : (
+                    <a href={profile.socials[key]} target="_blank" rel="noopener noreferrer">
+                      <BrandIcon name={key} size={16} /> <span class="social-name">{socialLabel[key]}</span>
+                    </a>
+                  )
                 ) : (
                   <span class="is-placeholder"><BrandIcon name={key} size={16} /> {socialLabel[key]} {PLACEHOLDER}</span>
                 )}

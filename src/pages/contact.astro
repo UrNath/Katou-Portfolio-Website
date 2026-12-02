@@ -1,12 +1,12 @@
 ---
 import Site from '../layouts/Site.astro';
-import { site, socials } from '../data/site';
+import { site, socials, discordName } from '../data/site';
 import { status, labelFor } from '../data/status';
-import { contactServices, guidelines, serviceAliases } from '../data/contact';
+import { contactServices, serviceAliases } from '../data/contact';
 import { slots } from '../data/pricing';
 
 const discord = socials.find((s) => s.id === 'discord');
-const tag = discord?.href.split('/').filter(Boolean).pop() ?? 'nassukatou';
+const tag = discordName(discord?.href) || 'nassukatou';
 ---
 <Site page="contact" title="Contact" description={`Message me on Discord (${tag}) or send a commission request by email.`}>
   <main class="page on" id="p-contact">
@@ -16,18 +16,13 @@ const tag = discord?.href.split('/').filter(Boolean).pop() ?? 'nassukatou';
     <div class="wrap ct-grid">
       <div style="display:grid;gap:16px">
         <section class="dc-card" aria-labelledby="dc-title">
-          <p class="ui" style="margin:0;color:#dce8ff">Fastest way to reach me</p>
+          <p class="ui" style="margin:0;color:#dce8ff">Fastest way to reach me. Copy my username and add me on Discord.</p>
           <h2 id="dc-title">Message me on Discord</h2>
           <span class="dc-tag" id="dc-tag">@{tag}</span>
           <div class="dc-actions">
-            {discord && <a class="btn gold" href={discord.href} target="_blank" rel="noopener noreferrer">Open Discord</a>}
-            <button class="btn" type="button" id="copy-tag" data-copy={tag} data-label="Copy tag">Copy tag</button>
+            <button class="btn gold" type="button" id="copy-tag" data-copy={tag} data-label="Copy username">Copy username</button>
           </div>
           <div class="dc-status"><span class="status">Editing {labelFor(status.editing).toLowerCase()}</span><span class="status">{slots.open} of {slots.total} monthly slots open</span><span class="status">Creator Hub {labelFor(status.webDesign).toLowerCase()}</span></div>
-        </section>
-        <section class="write" aria-labelledby="bw-title">
-          <p class="ui lbl" id="bw-title" style="margin:0">Before you write</p>
-          <ul>{guidelines.map((g) => <li>{g.includes('Terms') ? <Fragment set:html={g.replace('Terms', '<a href="/terms" style="text-decoration:underline">Terms</a>')} /> : g}</li>)}</ul>
         </section>
         <div class="mailrow ui"><span>Prefer email?</span><code id="mail-addr">{site.email}</code><button class="mini" type="button" data-copy={site.email} data-label="Copy">Copy</button></div>
       </div>

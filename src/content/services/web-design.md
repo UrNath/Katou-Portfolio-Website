@@ -110,7 +110,7 @@ addons:
   - name: Extra page
     price: $15
   - name: Rush
-    price: "+50%"
+    price: "+30%"
   - name: Extra revision round
     price: $10
   - name: Maintenance

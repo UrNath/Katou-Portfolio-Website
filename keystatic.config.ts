@@ -101,7 +101,7 @@ export default config({
   ui: {
     brand: { name: 'NassuKatou' },
     navigation: {
-      Content: ['clips', 'hubOrder', 'editing', 'webDesign', 'terms', 'status', 'site', 'contact'],
+      Content: ['clips', 'hubOrder', 'editing', 'webDesign', 'terms', 'status', 'site'],
     },
   },
   singletons: {
@@ -294,14 +294,6 @@ export default config({
           }),
           { label: 'Social links', itemLabel: (props) => props.fields.label.value || 'Link' },
         ),
-      },
-    }),
-    contact: singleton({
-      label: 'Contact notes',
-      path: 'src/data/contact',
-      format: { data: 'json' },
-      schema: {
-        guidelines: lines('Contact page notes'),
       },
     }),
   },

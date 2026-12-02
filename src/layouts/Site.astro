@@ -20,7 +20,7 @@ import uiUrl from '@fontsource/chakra-petch/files/chakra-petch-latin-700-normal.
 import BrandIcon from '../components/BrandIcon.astro';
 // Per-page wipes: inlined in <head> so it is listening before the arriving page's first frame.
 import pageWipe from '../lib/page-wipe.js?raw';
-import { site, socials } from '../data/site';
+import { site, socials, discordName } from '../data/site';
 import { loadServicePrices } from '../lib/services';
 
 interface Props {
@@ -126,7 +126,9 @@ const mailIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
           </nav>
           <div class="bar-right">
             {['discord', 'youtube'].map((id) => social(id) && (
-              <a class="soc" href={social(id)!.href} target="_blank" rel="noopener noreferrer" aria-label={social(id)!.label}><BrandIcon name={id as 'discord'} /></a>
+              id === 'discord'
+                ? <a class="soc" href="/contact" data-copy-discord={discordName(social(id)!.href)} aria-label={`Copy Discord username ${discordName(social(id)!.href)}`}><BrandIcon name="discord" /></a>
+                : <a class="soc" href={social(id)!.href} target="_blank" rel="noopener noreferrer" aria-label={social(id)!.label}><BrandIcon name={id as 'discord'} /></a>
             ))}
             <a class="btn line" href="/contact" data-p="contact" aria-current={page === 'contact' ? 'page' : undefined} style="min-height:40px;padding:0 20px"><span>Contact</span></a>
           </div>

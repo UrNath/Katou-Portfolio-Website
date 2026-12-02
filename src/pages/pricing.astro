@@ -5,7 +5,7 @@ import { status, labelFor } from '../data/status';
 import { loadService } from '../lib/services';
 import { loadClips } from '../lib/clips';
 import { pricing, slots, php, filled, type Row } from '../data/pricing';
-import { socials } from '../data/site';
+import { socials, discordName } from '../data/site';
 
 // Pricing works like a VGen profile: services sit in category groups as cards, and a card opens a window with
 // a scrolling wall of matching samples (they play in place) next to the details and the request button.
@@ -17,7 +17,7 @@ const editCta = (label: string) => (closed('editing') ? 'Join the waitlist' : la
 const bundleCta = (label: string) => (slots.open === 0 || closed('editing') ? 'Join the waitlist' : label);
 const webCta = (label: string) => (closed('webDesign') ? 'Join the waitlist' : label);
 const contact = (service: string) => `/contact?service=${service}`;
-const discord = socials.find((s) => s.id === 'discord')?.href ?? '/contact';
+const discord = discordName(socials.find((s) => s.id === 'discord')?.href) || 'nassukatou';
 
 // ---- Samples, from the Works clips ----
 const clips = await loadClips();
@@ -160,7 +160,7 @@ const cover = (s: Service) => {
             {g.id === 'monthly-bundles' && (
               <div class="px-box px-how-box">
                 <ol class="px-how">{pricing.steps.map(([title, sub]) => <li><div><b>{title}</b><span>{sub}</span></div></li>)}</ol>
-                <p class="px-note">Not sure which one fits? <a href={discord} target="_blank" rel="noopener noreferrer">Message me on Discord</a> and tell me how often you stream.</p>
+                <p class="px-note">Not sure which one fits? <a href="/contact" data-copy-discord={discord}>Add me on Discord</a> ({discord}) and tell me how often you stream.</p>
               </div>
             )}
             {g.id === 'creator-hub' && (
@@ -196,7 +196,7 @@ const cover = (s: Service) => {
     <section class="px-close" aria-labelledby="close-title">
       <div class="wrap">
         <h2 class="name" id="close-title">Ready to <em>clip?</em></h2>
-        <div class="px-acts"><a class="btn" href={contact('short-edit')}>{editCta('Commission an edit')}</a><a class="btn line" href={discord} target="_blank" rel="noopener noreferrer"><span>Say hi on Discord</span></a></div>
+        <div class="px-acts"><a class="btn" href={contact('short-edit')}>{editCta('Commission an edit')}</a><a class="btn line" href="/contact" data-copy-discord={discord}><span>Add me on Discord</span></a></div>
       </div>
     </section>
 

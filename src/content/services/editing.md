@@ -24,7 +24,6 @@ take:
 dont:
   - Unlicensed replays
   - NSFW or shock content
-  - Rushes under 48 hours
 tiers:
   - name: Short edit
     price: PHP 1,000
@@ -54,6 +53,8 @@ addons:
     price: PHP 250 (≈ $4)
   - name: Thumbnail
     price: PHP 500 each (≈ $8)
+  - name: Rush (under 48 hours)
+    price: 30% of the price
 longNote: Long-form videos, vlogs, MVs, and normal videos are also available. Message me on Discord to talk it through.
 pickNote: I read each request. A yes is not first-come. (Sample note.)
 ---

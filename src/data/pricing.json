@@ -30,7 +30,7 @@
         ],
         [
           "Turnaround",
-          ""
+          "1 to 3 days"
         ]
       ],
       "cta": "Commission a video",
@@ -60,7 +60,7 @@
         ],
         [
           "Turnaround",
-          ""
+          "2 weeks to 1 month"
         ]
       ],
       "cta": "Ask for an MV quote",
@@ -239,6 +239,10 @@
     "bigger": "Bigger project, like a store or a web app? Message me and we'll scope it."
   },
   "faq": [
+    [
+      "How long does an edit take?",
+      "Shorts and videos usually take 1 to 3 days. An MV takes 2 weeks to a month. If you need it in under 48 hours, a rush costs 30% of the price on top, for any service."
+    ],
     [
       "Do I need a monthly plan?",
       "No. Commission one edit at a time for as long as you like. Bundles are there for when you post every week and want to save."

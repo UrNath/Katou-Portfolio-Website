@@ -43,7 +43,7 @@ setTimeout(() => { if (!root.classList.contains('vt-enter')) root.classList.add(
 /* ---------- animate on scroll (opt-in, so content shows without scripting) ---------- */
 const AOS = ['.feat .wrap > div:first-child', '.carousel', '.feat-cta', '.about .vid', '.about .wrap > div:last-child > *', '.cta-band .wrap > *',
   '#p-works .row-head', '.svc-head', '.pkg', '.ed-side > *', '.steps li', '.tier', '.svc-sec .notes',
-  '.dc-card', '.write', '.form', '.tm-head > *', '.acc details'];
+  '.dc-card', '.form', '.tm-head > *', '.acc details'];
 // The footer and the Contact email row are not revealed on scroll: on pages that fit one screen they can sit in the
 // observer's bottom dead zone and would stay hidden.
 if ('IntersectionObserver' in window && !reduced()) {
@@ -61,6 +61,28 @@ if ('IntersectionObserver' in window && !reduced()) {
     io.observe(el);
   }));
 }
+
+/* ---------- Discord: copy the username (Discord has no link that opens a profile by username) ---------- */
+let toastTimer = 0;
+document.addEventListener('click', async (e) => {
+  const el = (e.target as Element | null)?.closest<HTMLElement>('[data-copy-discord]');
+  if (!el) return;
+  e.preventDefault();
+  const name = el.dataset.copyDiscord ?? '';
+  let copied = true;
+  try { await navigator.clipboard.writeText(name); } catch { copied = false; }
+  let toast = $('#copy-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'copy-toast';
+    toast.setAttribute('role', 'status');
+    document.body.append(toast);
+  }
+  toast.textContent = copied ? `Copied ${name}. Add me on Discord.` : `My Discord is ${name}. Add me there.`;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => toast!.classList.remove('show'), 2600);
+});
 
 /* ---------- video player ---------- */
 // Any element with data-play opens the player. Data: data-title, data-yt (YouTube URL), data-tt (TikTok URL),

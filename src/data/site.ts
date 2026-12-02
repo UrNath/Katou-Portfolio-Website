@@ -41,6 +41,9 @@ export const socials: SocialLink[] = settings.socials.map((item) => ({
   href: item.href,
 }));
 
+/** Discord has no stable profile URL for a username, so the site copies the username instead of linking. */
+export const discordName = (href: string | null | undefined) => href?.split('/').filter(Boolean).pop() ?? '';
+
 export const navLinks = [
   { href: '/', label: 'Home' },
   { href: '/works', label: 'Works' },
