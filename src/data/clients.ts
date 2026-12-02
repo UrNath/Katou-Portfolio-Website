@@ -73,7 +73,8 @@ export const clientProfiles: Record<string, ClientProfile> = {
         id: 'rat-thief',
         label: 'Rat Thief',
         note: 'Former persona',
-        art: { src: '/clients/pidge-foreground.webp', width: 1128, height: 1536, height_pct: 118, bottom_pct: -14, right_pct: -3, eyes: { x: 50, y: 30, w: .2 } },
+        // Same box as the other models (916x991 framing, same placement); the image (1128x1536, top tenth empty) sits centred at the bottom of it.
+        art: { src: '/clients/pidge-foreground.webp', width: 916, height: 991, height_pct: 100, bottom_pct: -3, right_pct: 3, eyes: { x: 50, y: 30, w: .2 } },
         background: '/clients/pidge-background.webp',
       },
     ],

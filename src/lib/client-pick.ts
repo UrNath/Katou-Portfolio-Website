@@ -253,7 +253,8 @@ function init(api: NonNullable<Window['nkClients']>, ov: HTMLElement, top: HTMLE
   /* ---------- state ---------- */
   type Pick = { hover(k: number): void; choose(k: number): void; hv(): number };
   let PICK: Pick | null = null, raf = 0, running = false;
-  const show = (on: boolean) => { html.classList.toggle('cp-on', on); ov.style.visibility = ''; };
+  // display (not visibility): the stage copy's scene layers set their own visibility, which would show through a hidden overlay
+  const show = (on: boolean) => { html.classList.toggle('cp-on', on); ov.style.display = ''; };
   const scrollLock = (on: boolean) => html.classList.toggle('cp-lock', on);
 
   /* ---------- arriving: roster, hold, pick, open into the page ---------- */
@@ -338,7 +339,7 @@ function init(api: NonNullable<Window['nkClients']>, ov: HTMLElement, top: HTMLE
         }
         if (swapped) {
           hole(ex < 1 ? ex : null);
-          if (ex >= 1) ov.style.visibility = 'hidden';
+          if (ex >= 1) ov.style.display = 'none';
           const me = easeWipe(clamp((u - 230) / 620));
           if (!landed) {
             fly(flyA!, rest!, me, ex < 1 ? upClip(ex) : 'none', pal);
