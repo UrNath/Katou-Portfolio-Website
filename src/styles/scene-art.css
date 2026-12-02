@@ -1,0 +1,68 @@
+/* Layered backdrop art (src/components/SceneArt.astro, src/data/scenes.ts).
+   Motion is transform and opacity only. Entrances use the individual translate/scale/rotate
+   properties so they never fight the ambient loops, which use transform. */
+.sc { position: absolute; inset: 0; overflow: hidden; container-type: size; pointer-events: none; user-select: none; }
+.sc[hidden] { display: none; }
+/* Crop like object-fit: cover, keeping the anchor point in view. */
+.sc-frame {
+  --fw: max(100cqw, 100cqh * var(--r));
+  position: absolute; width: var(--fw); aspect-ratio: var(--r);
+  left: calc((100cqw - var(--fw)) * var(--ax)); top: calc((100cqh - var(--fw) / var(--r)) * var(--ay));
+  container-type: inline-size;
+}
+.sc-full { position: absolute; inset: 0; width: 100%; max-width: none; height: 100%; }
+.sc-box { position: absolute; aspect-ratio: 1; }
+.sc-box > img { display: block; width: 100%; max-width: none; height: 100%; }
+.sc-tile {
+  position: absolute; inset: calc(var(--th) * -1cqw) 0;
+  background-repeat: repeat; background-size: calc(var(--tw) * 1cqw) calc(var(--th) * 1cqw);
+}
+.sc-tile.lp-drift { inset: calc(var(--th) * -1cqw) calc(var(--tw) * -1cqw); }
+
+/* ---- Ambient loops ---- */
+.sc-tile.lp-down { animation: sc-down 16s linear infinite; }
+.sc-tile.lp-up { animation: sc-up 22s linear infinite; }
+.sc-tile.lp-drift { animation: sc-drift 18s linear infinite; }
+.sc-extra.lp-down { animation-duration: 9s; }
+.sc-extra.lp-up { animation-duration: 14s; }
+.sc-box.lp-spin > img { animation: sc-spin 90s linear infinite; }
+.sc-banner .sc-box.lp-spin > img { animation-duration: 48s; }
+.sc-box.lp-pulse > img { animation: sc-pulse 6s ease-in-out infinite alternate; }
+.lp-sway { animation: sc-sway 16s ease-in-out infinite alternate; }
+.lp-bob { animation: sc-bob 5s ease-in-out infinite alternate; }
+@keyframes sc-down { to { transform: translate3d(0, calc(var(--th) * 1cqw), 0); } }
+@keyframes sc-up { to { transform: translate3d(0, calc(var(--th) * -1cqw), 0); } }
+@keyframes sc-drift { to { transform: translate3d(calc(var(--tw) * -1cqw), calc(var(--th) * 1cqw), 0); } }
+@keyframes sc-spin { to { transform: rotate(360deg); } }
+@keyframes sc-pulse { from { transform: scale(1); opacity: .92; } to { transform: scale(1.035); opacity: 1; } }
+@keyframes sc-sway { from { transform: translate3d(-2.5%, 0, 0); opacity: .7; } to { transform: translate3d(2.5%, -1.5%, 0); opacity: 1; } }
+@keyframes sc-bob { to { transform: translate3d(0, -1.2%, 0); } }
+
+/* ---- Entrances: play when .go is added (Works profile banner) ---- */
+.sc.go .in-fade { animation: sc-in-fade .5s ease-out var(--d) both; }
+.sc.go .sc-tile.in-fade.lp-down { animation: sc-in-fade .5s ease-out var(--d) both, sc-down 16s linear infinite; }
+.sc.go .sc-tile.in-fade.lp-up { animation: sc-in-fade .5s ease-out var(--d) both, sc-up 22s linear infinite; }
+.sc.go .sc-tile.in-fade.lp-drift { animation: sc-in-fade .5s ease-out var(--d) both, sc-drift 18s linear infinite; }
+.sc.go .in-rise { animation: sc-in-rise .75s cubic-bezier(.2, .8, .2, 1) var(--d) both; }
+.sc.go .in-streak { animation: sc-in-streak .7s cubic-bezier(.2, .8, .2, 1) var(--d) both; }
+.sc.go .in-slide { animation: sc-in-slide .8s cubic-bezier(.2, .8, .2, 1) var(--d) both; }
+.sc.go .in-scope { animation: sc-in-scope .9s cubic-bezier(.2, .9, .25, 1) var(--d) both; }
+.sc.go .in-sigil { animation: sc-in-sigil 1s cubic-bezier(.2, .9, .25, 1) var(--d) both; }
+.sc.go .in-pop { animation: sc-in-pop .5s cubic-bezier(.3, 1.6, .5, 1) var(--d) both; }
+.sc.go .in-burst { transform-origin: 62.5% 50%; animation: sc-in-burst .6s cubic-bezier(.2, .8, .2, 1) var(--d) both; }
+@keyframes sc-in-fade { from { opacity: 0; } }
+@keyframes sc-in-rise { from { opacity: 0; translate: 0 55%; } }
+@keyframes sc-in-streak { from { opacity: 0; translate: -22% 0; } }
+@keyframes sc-in-slide { from { opacity: 0; translate: 9% 0; } }
+@keyframes sc-in-scope { from { opacity: 0; scale: 1.7; rotate: -70deg; } }
+@keyframes sc-in-sigil { from { opacity: 0; scale: .3; rotate: -160deg; } }
+@keyframes sc-in-pop { from { opacity: 0; scale: 0; } }
+@keyframes sc-in-burst { from { opacity: 0; scale: .6; } }
+
+/* Cheaper effects tier: no ambient loops and fewer layers. Reduced motion: no motion at all. */
+html.fx-lite .sc :is(.lp-sway, .lp-bob, .sc-tile), html.fx-lite .sc .sc-box > img { animation: none; }
+html.fx-lite .sc.go .sc-tile.in-fade { animation: sc-in-fade .5s ease-out var(--d) both; }
+html.fx-lite .sc-extra { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .sc *, .sc.go * { animation: none !important; }
+}

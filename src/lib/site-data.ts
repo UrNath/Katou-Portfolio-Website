@@ -21,5 +21,5 @@ export function playAttrs(clip: ClipRecord) {
 export const creatorLook: Record<string, { avatar: string; acc: string }> = {
   pidgeira: { avatar: '/avatars/pidge.webp', acc: '#8fc8ff' },
   chiseyi: { avatar: '/avatars/chi.webp', acc: '#ff6b78' },
-  miu: { avatar: '/avatars/miu.webp', acc: '#a3f0db' },
+  miu: { avatar: '/avatars/miu.webp', acc: '#ff9ec7' },
 };

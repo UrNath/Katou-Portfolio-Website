@@ -1,0 +1,213 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: BC; src: url(../../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-900-italic.woff2); font-weight: 900; font-style: italic; }
+@font-face { font-family: B; src: url(../../node_modules/@fontsource/barlow/files/barlow-latin-500-normal.woff2); font-weight: 500; }
+@font-face { font-family: CP; src: url(../../node_modules/@fontsource/chakra-petch/files/chakra-petch-latin-600-normal.woff2); font-weight: 600; }
+* { box-sizing: border-box; margin: 0; }
+body { background: #0e1015; width: 1440px; font-family: B, sans-serif; color: #eef1f6; }
+.shot { position: relative; width: 1440px; height: 340px; overflow: hidden; border-bottom: 1px solid #363c49; }
+.nav { position: absolute; inset: 0 0 auto; height: 64px; background: rgba(14,16,21,.92); border-bottom: 1px solid #363c49; z-index: 3; display: flex; align-items: center; padding: 0 64px; gap: 40px; font: 900 italic 22px BC; text-transform: uppercase; }
+.nav .logo b { color: #4da3ff; } .nav .sp { flex: 1; }
+.nav .on { background: #c6f432; color: #0e1015; padding: 4px 18px; transform: skewX(-14deg); }
+.nav .on span { display: inline-block; transform: skewX(14deg); }
+.nav .lk { color: #b8bfcc; font-size: 19px; }
+.bg { position: absolute; inset: 64px 0 0; }
+.bg svg { width: 100%; height: 100%; display: block; }
+.ui { position: absolute; inset: 64px 0 0; z-index: 2; padding: 44px 64px 0; }
+.row { display: flex; align-items: center; gap: 22px; }
+.back { width: 48px; height: 48px; border: 1px solid #363c49; background: rgba(14,16,21,.75); display: grid; place-items: center; font-size: 22px; }
+.av { width: 96px; height: 96px; border-radius: 50%; border: 3px solid var(--acc); box-shadow: 0 0 0 5px rgba(14,16,21,.7), 0 0 28px var(--acc); overflow: hidden; }
+.av img { width: 100%; height: 100%; object-fit: cover; }
+h1 { font: 900 italic 76px/0.9 BC; text-transform: uppercase; text-shadow: 0 3px 18px rgba(0,0,0,.55); }
+.handle { font: 600 17px CP; color: var(--acc); margin-top: 6px; }
+.search { position: absolute; right: 64px; top: 112px; width: 430px; height: 56px; border: 1px solid #363c49; background: rgba(14,16,21,.82); color: #8a92a1; display: flex; align-items: center; padding: 0 20px; gap: 12px; font-size: 17px; backdrop-filter: blur(6px); }
+.tabs { margin-top: 34px; display: flex; gap: 10px; }
+.tab { font: 600 15px CP; letter-spacing: .08em; text-transform: uppercase; padding: 12px 22px; transform: skewX(-14deg); border: 1px solid #363c49; background: rgba(14,16,21,.7); }
+.tab.on { background: #c6f432; color: #0e1015; border-color: #c6f432; }
+.tab span { display: inline-block; transform: skewX(14deg); }
+.tag { position: absolute; left: 64px; bottom: 12px; z-index: 4; font: 600 12px CP; letter-spacing: .14em; color: rgba(238,241,246,.55); text-transform: uppercase; display: none; }
+</style></head>
+<body>
+<script>
+// Seeded random so each render is the same.
+function rng(seed) { return function () { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }; }
+const W = 1440, H = 276;
+const C = {
+  pidge: { name: 'Pidgeira', handle: '@pidgeira', av: '../../public/avatars/pidge.webp', acc: '#8fc8ff' },
+  chi:   { name: 'Chiseyi',  handle: '@chiseyi',  av: '../../public/avatars/chi.webp',   acc: '#ff6b78' },
+  miu:   { name: 'Miu',      handle: '@miuonivt', av: '../../public/avatars/miu.webp',   acc: '#ff9ec7' },
+};
+// Left side stays dark for the name; art builds to the right.
+const veil = (id) => `<linearGradient id="v${id}" x1="0" x2="1"><stop offset="0" stop-color="#0e1015" stop-opacity=".92"/><stop offset=".32" stop-color="#0e1015" stop-opacity=".55"/><stop offset=".6" stop-color="#0e1015" stop-opacity="0"/></linearGradient>`;
+const veilRect = (id) => `<rect width="${W}" height="${H}" fill="url(#v${id})"/>`;
+const bottomFade = (id, c = '#0e1015') => `<linearGradient id="bf${id}" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="${c}" stop-opacity="0"/><stop offset="1" stop-color="${c}" stop-opacity=".95"/></linearGradient>`;
+const bottomRect = (id) => `<rect width="${W}" height="${H}" fill="url(#bf${id})"/>`;
+
+const concepts = [];
+
+// ---------- PIDGEIRA A: Frostline Scope ----------
+concepts.push({ c: 'pidge', key: 'pidgeira-a-frostline-scope', title: 'Frostline Scope', svg: (() => {
+  const r = rng(7); let s = '';
+  s += `<defs><linearGradient id="pa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#131d3a"/><stop offset=".6" stop-color="#1d3363"/><stop offset="1" stop-color="#2b4378"/></linearGradient>
+  <radialGradient id="pag" cx=".78" cy=".45" r=".45"><stop offset="0" stop-color="#8fc8ff" stop-opacity=".45"/><stop offset="1" stop-color="#8fc8ff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="shard" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef7ff" stop-opacity=".95"/><stop offset=".5" stop-color="#8fc8ff" stop-opacity=".55"/><stop offset="1" stop-color="#2b4378" stop-opacity=".2"/></linearGradient>
+  ${veil('pa')}${bottomFade('pa')}</defs>`;
+  s += `<rect width="${W}" height="${H}" fill="url(#pa)"/><rect width="${W}" height="${H}" fill="url(#pag)"/>`;
+  // arrow streaks
+  for (let i = 0; i < 14; i++) {
+    const y = r() * H, x = 500 + r() * 900, len = 120 + r() * 260, o = .15 + r() * .35;
+    s += `<g opacity="${o}" transform="rotate(-14 ${x} ${y})"><line x1="${x - len}" y1="${y}" x2="${x}" y2="${y}" stroke="#eef7ff" stroke-width="${1 + r() * 1.5}"/><path d="M${x} ${y} l-10 -4 l0 8z" fill="#eef7ff"/></g>`;
+  }
+  // reticle
+  const cx = 1120, cy = 128;
+  s += `<g stroke="#cfe6ff" fill="none" opacity=".7"><circle cx="${cx}" cy="${cy}" r="118" stroke-width="1.5"/><circle cx="${cx}" cy="${cy}" r="84" stroke-width="1" stroke-dasharray="4 7"/><circle cx="${cx}" cy="${cy}" r="10" stroke-width="2"/>
+    <line x1="${cx - 160}" y1="${cy}" x2="${cx - 24}" y2="${cy}" stroke-width="1.5"/><line x1="${cx + 24}" y1="${cy}" x2="${cx + 160}" y2="${cy}" stroke-width="1.5"/>
+    <line x1="${cx}" y1="${cy - 160}" x2="${cx}" y2="${cy - 24}" stroke-width="1.5"/><line x1="${cx}" y1="${cy + 24}" x2="${cx}" y2="${cy + 160}" stroke-width="1.5"/></g>`;
+  for (let a = 0; a < 360; a += 10) { const k = a % 30 === 0 ? 14 : 6, t = a * Math.PI / 180; s += `<line x1="${cx + Math.cos(t) * 118}" y1="${cy + Math.sin(t) * 118}" x2="${cx + Math.cos(t) * (118 - k)}" y2="${cy + Math.sin(t) * (118 - k)}" stroke="#cfe6ff" stroke-width="1.2" opacity=".7"/>`; }
+  // ice shards rising from the bottom-right
+  for (let i = 0; i < 22; i++) {
+    const x = 720 + r() * 760, h = 60 + r() * 170, w = 18 + r() * 40, lean = (r() - .5) * 50;
+    s += `<path d="M${x - w} ${H + 5} L${x + lean} ${H - h} L${x + w * .6} ${H - h * .55} L${x + w} ${H + 5}Z" fill="url(#shard)" opacity="${.35 + r() * .5}" stroke="#eef7ff" stroke-opacity=".5" stroke-width=".8"/>`;
+  }
+  // snow specks
+  for (let i = 0; i < 90; i++) s += `<circle cx="${r() * W}" cy="${r() * H}" r="${r() * 1.8 + .3}" fill="#eef7ff" opacity="${r() * .7}"/>`;
+  s += veilRect('pa') + bottomRect('pa');
+  return s;
+})() });
+
+// ---------- PIDGEIRA B: Glacier Facets ----------
+concepts.push({ c: 'pidge', key: 'pidgeira-b-glacier-facets', title: 'Glacier Facets', svg: (() => {
+  const r = rng(21); let s = '';
+  s += `<defs><linearGradient id="pb" x1="0" x2="1"><stop offset="0" stop-color="#131d3a"/><stop offset="1" stop-color="#22396b"/></linearGradient>${veil('pb')}${bottomFade('pb')}
+  <pattern id="paw" width="90" height="90" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)"><g fill="#8fc8ff" opacity=".08"><ellipse cx="45" cy="52" rx="11" ry="9"/><circle cx="33" cy="38" r="4.5"/><circle cx="42" cy="33" r="4.5"/><circle cx="52" cy="33" r="4.5"/><circle cx="60" cy="39" r="4.5"/></g></pattern></defs>`;
+  s += `<rect width="${W}" height="${H}" fill="url(#pb)"/><rect width="${W}" height="${H}" fill="url(#paw)"/>`;
+  // faceted ice wedge: triangulated grid clipped to a diagonal band
+  s += `<clipPath id="pbc"><path d="M640 ${H} L860 0 L${W} 0 L${W} ${H}Z"/></clipPath><g clip-path="url(#pbc)">`;
+  const pts = []; const cols = 12, rows = 5;
+  for (let j = 0; j <= rows; j++) { pts[j] = []; for (let i = 0; i <= cols; i++) pts[j][i] = [600 + i * (860 / cols) + (r() - .5) * 50, j * (H / rows) + (r() - .5) * 40]; }
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    const a = pts[j][i], b = pts[j][i + 1], c = pts[j + 1][i], d = pts[j + 1][i + 1];
+    for (const tri of [[a, b, d], [a, d, c]]) {
+      const l = 30 + r() * 55 + i * 2.5; const col = `hsl(${208 + r() * 10} ${60 + r() * 25}% ${Math.min(l, 92)}%)`;
+      s += `<path d="M${tri.map(p => p.join(' ')).join(' L')}Z" fill="${col}" opacity="${.55 + r() * .35}" stroke="#eef7ff" stroke-opacity=".35" stroke-width=".7"/>`;
+    }
+  }
+  s += `</g>`;
+  // the cut edge glows
+  s += `<line x1="640" y1="${H}" x2="860" y2="0" stroke="#eef7ff" stroke-width="3"/><line x1="610" y1="${H}" x2="830" y2="0" stroke="#8fc8ff" stroke-width="1" opacity=".6"/>`;
+  // x hair clip marks
+  for (let i = 0; i < 9; i++) { const x = 380 + r() * 300, y = 20 + r() * 230, k = 6 + r() * 8; s += `<g stroke="#8fc8ff" stroke-width="3" stroke-linecap="round" opacity="${.3 + r() * .4}"><line x1="${x - k}" y1="${y - k}" x2="${x + k}" y2="${y + k}"/><line x1="${x + k}" y1="${y - k}" x2="${x - k}" y2="${y + k}"/></g>`; }
+  for (let i = 0; i < 60; i++) s += `<circle cx="${700 + r() * 740}" cy="${r() * H}" r="${r() * 1.6 + .3}" fill="#fff" opacity="${r() * .8}"/>`;
+  s += veilRect('pb') + bottomRect('pb');
+  return s;
+})() });
+
+// ---------- CHISEYI A: Blood Moon ----------
+concepts.push({ c: 'chi', key: 'chiseyi-a-blood-moon', title: 'Blood Moon', svg: (() => {
+  const r = rng(3); let s = '';
+  s += `<defs><linearGradient id="ca" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22070d"/><stop offset=".7" stop-color="#4a101b"/><stop offset="1" stop-color="#5a1622"/></linearGradient>
+  <radialGradient id="cam" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffe9ec"/><stop offset=".35" stop-color="#ff8a94"/><stop offset="1" stop-color="#b3202f"/></radialGradient>
+  <radialGradient id="cag" cx=".5" cy=".5" r=".5"><stop offset=".35" stop-color="#ff6b78" stop-opacity=".55"/><stop offset="1" stop-color="#ff6b78" stop-opacity="0"/></radialGradient>
+  ${veil('ca')}${bottomFade('ca')}</defs>`;
+  s += `<rect width="${W}" height="${H}" fill="url(#ca)"/>`;
+  s += `<circle cx="1060" cy="160" r="230" fill="url(#cag)"/><circle cx="1060" cy="160" r="96" fill="url(#cam)"/>`;
+  // craters
+  for (let i = 0; i < 7; i++) s += `<circle cx="${1015 + r() * 90}" cy="${125 + r() * 75}" r="${5 + r() * 14}" fill="#8f1424" opacity=".25"/>`;
+  // scythe slash arc
+  s += `<path d="M540 ${H + 20} Q 980 -40 1460 150" fill="none" stroke="#ffe9ec" stroke-width="5" stroke-linecap="round"/>
+        <path d="M540 ${H + 20} Q 980 -40 1460 150" fill="none" stroke="#ff6b78" stroke-width="22" opacity=".28" stroke-linecap="round"/>
+        <path d="M600 ${H + 20} Q 1000 0 1460 190" fill="none" stroke="#ff6b78" stroke-width="2" opacity=".6"/>`;
+  // bats
+  const bat = (x, y, k, o) => `<path transform="translate(${x} ${y}) scale(${k})" opacity="${o}" fill="#12040a" d="M0 0 C-6 -6 -14 -8 -22 -4 C-18 -2 -17 2 -18 6 C-14 3 -10 3 -8 6 C-6 3 -3 2 0 4 C3 2 6 3 8 6 C10 3 14 3 18 6 C17 2 18 -2 22 -4 C14 -8 6 -6 0 0Z"/>`;
+  [[1180, 60, 2.2], [1250, 110, 1.4], [930, 70, 1.6], [1330, 40, 1.1], [870, 140, 1.0], [1120, 200, 1.3]].forEach(([x, y, k]) => s += bat(x, y, k, .9));
+  // drips from the top edge
+  for (let i = 0; i < 18; i++) { const x = 560 + r() * 880, l = 12 + r() * 46, w = 4 + r() * 6; s += `<path d="M${x - w} 0 L${x - w * .6} ${l} A${w * .9} ${w * .9} 0 1 0 ${x + w * .6} ${l} L${x + w} 0Z" fill="#8f1424" opacity=".95"/>`; }
+  s += `<rect width="${W}" height="7" fill="#8f1424"/>`;
+  // floating droplets
+  for (let i = 0; i < 40; i++) s += `<circle cx="${600 + r() * 840}" cy="${30 + r() * 240}" r="${r() * 2.4 + .4}" fill="#ff6b78" opacity="${r() * .8}"/>`;
+  s += veilRect('ca') + bottomRect('ca');
+  return s;
+})() });
+
+// ---------- CHISEYI B: Blood Sigil ----------
+concepts.push({ c: 'chi', key: 'chiseyi-b-blood-sigil', title: 'Blood Sigil', svg: (() => {
+  const r = rng(11); let s = '';
+  s += `<defs><radialGradient id="cb" cx=".75" cy=".5" r=".7"><stop offset="0" stop-color="#5a1622"/><stop offset="1" stop-color="#1a050a"/></radialGradient>${veil('cb')}${bottomFade('cb')}
+  <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+  s += `<rect width="${W}" height="${H}" fill="url(#cb)"/>`;
+  const cx = 1080, cy = 150; let g = `<g filter="url(#glow)" stroke="#ff6b78" fill="none" transform="rotate(-8 ${cx} ${cy})">`;
+  g += `<circle cx="${cx}" cy="${cy}" r="210" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="190" stroke-width="1"/><circle cx="${cx}" cy="${cy}" r="120" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="40" stroke-width="1.5"/>`;
+  // hexagram
+  const star = (rad, off) => [0, 1, 2].map(i => { const t = (i * 120 + off) * Math.PI / 180; return `${cx + Math.cos(t) * rad} ${cy + Math.sin(t) * rad}`; }).join(' L');
+  g += `<path d="M${star(190, -90)}Z" stroke-width="1.5"/><path d="M${star(190, 90)}Z" stroke-width="1.5"/>`;
+  // rune ticks in the outer band
+  for (let a = 0; a < 360; a += 7.5) { const t = a * Math.PI / 180, x = cx + Math.cos(t) * 200, y = cy + Math.sin(t) * 200; const k = r(); g += k > .5 ? `<path d="M${x - 3} ${y - 4} L${x + 3} ${y} L${x - 3} ${y + 4}" stroke-width="1.2"/>` : `<line x1="${x}" y1="${y - 5}" x2="${x}" y2="${y + 5}" stroke-width="1.2"/>`; }
+  g += `</g>`; s += g;
+  // paw in the centre
+  s += `<g fill="#ffe9ec" transform="translate(${cx} ${cy + 4})"><ellipse cx="0" cy="8" rx="15" ry="12"/><circle cx="-16" cy="-10" r="6"/><circle cx="-5" cy="-17" r="6"/><circle cx="7" cy="-17" r="6"/><circle cx="17" cy="-9" r="6"/></g>`;
+  // splatter
+  for (let i = 0; i < 26; i++) { const t = r() * Math.PI * 2, d = 230 + r() * 200; s += `<circle cx="${cx + Math.cos(t) * d}" cy="${cy + Math.sin(t) * d * .6}" r="${1 + r() * 7}" fill="#b3202f" opacity="${.4 + r() * .5}"/>`; }
+  s += `<path d="M560 ${H} L700 0" stroke="#ff6b78" stroke-width="2" opacity=".5"/><path d="M590 ${H} L730 0" stroke="#ff6b78" stroke-width="10" opacity=".12"/>`;
+  s += veilRect('cb') + bottomRect('cb');
+  return s;
+})() });
+
+// ---------- MIU A: Sakura Oni ----------
+concepts.push({ c: 'miu', key: 'miu-a-sakura-oni', title: 'Sakura Oni', svg: (() => {
+  const r = rng(5); let s = '';
+  s += `<defs><linearGradient id="ma" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1630"/><stop offset=".65" stop-color="#6b2d52"/><stop offset="1" stop-color="#c25a86"/></linearGradient>
+  <radialGradient id="mas" cx=".72" cy=".95" r=".5"><stop offset="0" stop-color="#ffd2e4" stop-opacity=".8"/><stop offset="1" stop-color="#ffd2e4" stop-opacity="0"/></radialGradient>${veil('ma')}${bottomFade('ma')}</defs>`;
+  s += `<rect width="${W}" height="${H}" fill="url(#ma)"/><rect width="${W}" height="${H}" fill="url(#mas)"/>`;
+  // distant hills
+  s += `<path d="M560 ${H} Q 760 170 960 220 T 1440 180 L1440 ${H}Z" fill="#3a1838" opacity=".8"/>`;
+  // torii
+  const tx = 1060; s += `<g fill="#1c0b1c">
+    <path d="M${tx - 190} 46 Q ${tx} 30 ${tx + 190} 46 L ${tx + 200} 34 L ${tx + 200} 60 Q ${tx} 48 ${tx - 200} 60 L ${tx - 200} 34Z"/>
+    <rect x="${tx - 160}" y="82" width="320" height="14"/><rect x="${tx - 14}" y="60" width="28" height="24"/>
+    <rect x="${tx - 140}" y="56" width="22" height="${H}"/><rect x="${tx + 118}" y="56" width="22" height="${H}"/></g>`;
+  // sakura branch top-right
+  s += `<path d="M1440 20 Q 1340 40 1290 90 Q 1260 120 1210 128" stroke="#1c0b1c" stroke-width="6" fill="none"/><path d="M1330 50 Q 1360 90 1350 130" stroke="#1c0b1c" stroke-width="4" fill="none"/>`;
+  const petal = (x, y, k, rot, o) => `<path transform="translate(${x} ${y}) rotate(${rot}) scale(${k})" opacity="${o}" fill="#ffb8d4" d="M0 -10 C6 -8 8 -2 6 4 C4 8 1 10 0 7 C-1 10 -4 8 -6 4 C-8 -2 -6 -8 0 -10Z"/>`;
+  for (let i = 0; i < 26; i++) s += petal(1180 + r() * 260, 20 + r() * 120, .9 + r() * .6, r() * 360, .9);
+  for (let i = 0; i < 55; i++) s += petal(520 + r() * 920, r() * H, .4 + r() * .7, r() * 360, .35 + r() * .5);
+  s += veilRect('ma') + bottomRect('ma');
+  return s;
+})() });
+
+// ---------- MIU B: Asanoha & Wheat ----------
+concepts.push({ c: 'miu', key: 'miu-b-asanoha-wheat', title: 'Asanoha & Wheat', svg: (() => {
+  const r = rng(9); let s = '';
+  s += `<defs><linearGradient id="mb" x1="0" x2="1"><stop offset="0" stop-color="#1f1420"/><stop offset="1" stop-color="#5a2a48"/></linearGradient>
+  <pattern id="asa" width="60" height="104" patternUnits="userSpaceOnUse"><g stroke="#ff9ec7" stroke-width="1" fill="none" opacity=".35">
+    <path d="M0 0 L60 0 M0 52 L60 52 M0 104 L60 104 M0 0 L30 52 L0 104 M60 0 L30 52 L60 104 M30 0 L30 104"/>
+    <path d="M0 0 L30 17 L60 0 M0 52 L30 35 L60 52 M0 52 L30 69 L60 52 M0 104 L30 87 L60 104"/></g></pattern>
+  <linearGradient id="mbm" x1="0" x2="1"><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#fff" stop-opacity="1"/></linearGradient><mask id="mbk"><rect width="${W}" height="${H}" fill="url(#mbm)"/></mask>
+  ${veil('mb')}${bottomFade('mb')}</defs>`;
+  s += `<rect width="${W}" height="${H}" fill="url(#mb)"/><rect width="${W}" height="${H}" fill="url(#asa)" mask="url(#mbk)"/>`;
+  // big brush stroke
+  s += `<path d="M660 262 C 860 200 1060 176 1260 168 C 1340 165 1400 150 1460 130 L1460 158 C 1400 178 1330 190 1250 192 C 1060 198 880 222 660 262Z" fill="#ff9ec7" opacity=".85"/>
+        <path d="M720 250 C 900 212 1060 190 1250 182" stroke="#ffe0ee" stroke-width="2" fill="none" opacity=".7"/>`;
+  // round glasses rings
+  s += `<g fill="none" stroke="#ffe0ee" stroke-width="3" opacity=".55"><circle cx="960" cy="118" r="34"/><circle cx="1046" cy="118" r="34"/><path d="M994 114 Q 1003 106 1012 114"/></g>`;
+  // wheat sprigs (her hair clips)
+  const wheat = (x, y, rot, k) => { let w = `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})" fill="#f2c063" stroke="#f2c063"><line x1="0" y1="0" x2="0" y2="70" stroke-width="2"/>`; for (let i = 0; i < 5; i++) { w += `<ellipse cx="-6" cy="${8 + i * 11}" rx="4" ry="8" transform="rotate(-30 -6 ${8 + i * 11})"/><ellipse cx="6" cy="${8 + i * 11}" rx="4" ry="8" transform="rotate(30 6 ${8 + i * 11})"/>`; } return w + `</g>`; };
+  s += wheat(1250, 150, -28, 1.2) + wheat(1290, 140, -6, 1.05) + wheat(1330, 160, 18, .9);
+  for (let i = 0; i < 30; i++) s += `<circle cx="${640 + r() * 800}" cy="${r() * H}" r="${r() * 2 + .4}" fill="#ffe0ee" opacity="${r() * .7}"/>`;
+  s += veilRect('mb') + bottomRect('mb');
+  return s;
+})() });
+
+const tabsFor = { pidge: ['Shorts'], chi: ['Shorts', 'Long form'], miu: ['Shorts', 'Long form', 'Thumbnails'] };
+document.body.innerHTML = concepts.map((k) => { const c = C[k.c]; return `
+<section class="shot" id="${k.key}" style="--acc:${c.acc}">
+  <div class="nav"><span class="logo">NASSU<b>KATOU</b></span><span class="sp"></span><span class="lk">Home</span><span class="on"><span>Works</span></span><span class="lk">Clients</span><span class="lk">Pricing</span><span class="lk">Terms</span></div>
+  <div class="bg"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">${k.svg}</svg></div>
+  <div class="ui">
+    <div class="row"><span class="back">‹</span><span class="av"><img src="${c.av}"></span><div><h1>${c.name}</h1><p class="handle">${c.handle}</p></div></div>
+    <div class="tabs">${tabsFor[k.c].map((t, i) => `<span class="tab${i ? '' : ' on'}"><span>${t}</span></span>`).join('')}</div>
+  </div>
+  <div class="search">⌕ <span>Search titles or clients</span></div>
+</section>`; }).join('');
+</script>
+</body></html>

@@ -1,0 +1,33 @@
+---
+/**
+ * Layered backdrop art (src/data/scenes.ts). Fills its positioned parent and crops like
+ * object-fit: cover, keeping `anchor` in view. Renders nothing for a client without art.
+ */
+import '../styles/scene-art.css';
+import { banners, scenes } from '../data/scenes';
+
+interface Props { kind: 'banner' | 'scene'; id: string; hidden?: boolean }
+const { kind, id, hidden } = Astro.props;
+const art = (kind === 'banner' ? banners : scenes)[id];
+const pct = (n: number, of: number) => `${Math.round((n / of) * 100000) / 1000}%`;
+---
+{art && (
+  <div class:list={['sc', `sc-${kind}`]} data-scene={id} hidden={hidden} aria-hidden="true"
+    style={`--r:${art.w / art.h};--ax:${art.anchor[0]};--ay:${art.anchor[1]}`}>
+    <div class="sc-frame">
+      {art.layers.map((layer) => {
+        const cls = ['sc-l', layer.intro && `in-${layer.intro}`, layer.loop && `lp-${layer.loop}`, layer.extra && 'sc-extra'];
+        const delay = `--d:${layer.delay ?? 0}ms;`;
+        if (layer.tile) {
+          const [tw, th] = layer.tile;
+          return <span class:list={[...cls, 'sc-tile']} style={`${delay}--tw:${(tw / art.w) * 100};--th:${(th / art.w) * 100};background-image:url(${layer.src})`}></span>;
+        }
+        if (layer.box) {
+          const [cx, cy, size] = layer.box;
+          return <span class:list={[...cls, 'sc-box']} style={`${delay}left:${pct(cx - size / 2, art.w)};top:${pct(cy - size / 2, art.h)};width:${pct(size, art.w)}`}><img src={layer.src} alt="" decoding="async" draggable="false" /></span>;
+        }
+        return <img class:list={[...cls, 'sc-full']} style={delay} src={layer.src} alt="" decoding="async" draggable="false" />;
+      })}
+    </div>
+  </div>
+)}

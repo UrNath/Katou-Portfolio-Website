@@ -758,6 +758,22 @@ html.vt-works::view-transition-old(w-bar), html.vt-works::view-transition-old(w-
 #p-works.is-profile .prof-tabs button[aria-selected="true"] { background: var(--signal); color: var(--void); box-shadow: inset 0 -3px 0 var(--pacc, var(--signal)); }
 #p-works.is-profile .prof-info p b { color: var(--pacc, var(--signal)); }
 #p-works.is-profile .pg:hover { outline-color: var(--pacc, var(--signal)); }
+/* Client banner behind the profile header (src/data/scenes.ts). It replaces the orange slash while open;
+   the left side is darkened so the name and tabs stay readable. */
+.prof-banner { display: none; }
+#p-works.is-profile.has-banner .prof-banner { display: block; position: absolute; inset: 0; }
+#p-works.is-profile.has-banner .page-head::before { display: none; }
+.prof-banner .sc::after { content: ""; position: absolute; inset: 0; background:
+  linear-gradient(90deg, var(--deck) 0, color-mix(in srgb, var(--deck) 72%, transparent) 26%, transparent 52%),
+  linear-gradient(to top, color-mix(in srgb, var(--deck) 60%, transparent), transparent 50%); }
+#p-works.is-profile.has-banner .search { background: color-mix(in srgb, var(--void) 82%, transparent); }
+@media (max-width: 760px) {
+  /* Narrow header: bring the banner's centrepiece into view instead of its right edge. */
+  .prof-banner .sc-frame { --ax: .64; }
+  .prof-banner .sc::after { background:
+    linear-gradient(90deg, var(--deck) 0, color-mix(in srgb, var(--deck) 70%, transparent) 45%, color-mix(in srgb, var(--deck) 20%, transparent) 75%),
+    linear-gradient(to top, color-mix(in srgb, var(--deck) 70%, transparent), transparent 55%); }
+}
 .chip-l { display: inline-block; }
 @keyframes vt-out { to { opacity: 0; transform: translateX(-56px); } }
 @keyframes vt-in { from { opacity: 0; transform: translateY(28px); } }

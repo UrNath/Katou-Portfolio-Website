@@ -3,6 +3,8 @@ import Site from '../layouts/Site.astro';
 import { loadClips } from '../lib/clips';
 import { creatorIdOf, loadThumbnails, longFormCategories, workCreators } from '../lib/works-layout';
 import { cleanTitle, creatorLook } from '../lib/site-data';
+import SceneArt from '../components/SceneArt.astro';
+import { banners } from '../data/scenes';
 
 const clips = await loadClips();
 const data = {
@@ -21,6 +23,7 @@ const data = {
 <Site page="works" title="Works" description={`${clips.length} video edits for VTubers: shorts, long-form videos and thumbnails.`}>
   <main class="page on" id="p-works">
     <section class="page-head slim dots">
+      <div class="prof-banner">{data.creators.filter((cr) => banners[cr.id]).map((cr) => <SceneArt kind="banner" id={cr.id} hidden />)}</div>
       <div class="wrap">
         <div class="ph-row">
           <div class="ph-title all-only">
@@ -156,6 +159,11 @@ const data = {
         var box = $('#p-works');
         box.classList.toggle('is-profile', !!who);
         var av = $('#prof-av'); av.classList.remove('pop'); if (who) { void av.offsetWidth; av.classList.add('pop'); }
+        // The client's banner plays its entrance each time a profile opens (not on tab or search changes).
+        var bn = null;
+        $$('#p-works .prof-banner .sc').forEach(function (el) { el.classList.remove('go'); el.hidden = el.dataset.scene !== who; if (!el.hidden) bn = el; });
+        box.classList.toggle('has-banner', !!bn);
+        if (bn) { void bn.offsetWidth; bn.classList.add('go'); }
         if (who) drawProfile(); else { $('#prof-grid').hidden = true; $('#prof-sub').hidden = true; box.style.removeProperty('--pacc'); drawAll(); }
         window.scrollTo(0, 0);
       };
