@@ -118,6 +118,12 @@ const art = site.characterArt;
   // About video: loads only when the section is near, plays while visible and pauses when it leaves, so it
   // costs no bandwidth for visitors who never scroll to it. Stays on the poster for reduced motion and Save-Data.
   const aboutVid = document.querySelector<HTMLVideoElement>('.about .vid video');
+  // Always silent: force it on load and undo anything that tries to unmute or raise the volume.
+  if (aboutVid) {
+    const silence = () => { if (!aboutVid.muted) aboutVid.muted = true; if (aboutVid.volume) aboutVid.volume = 0; };
+    silence();
+    aboutVid.addEventListener('volumechange', silence);
+  }
   if (aboutVid && 'IntersectionObserver' in window) {
     const conn = (navigator as any).connection;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches || conn?.saveData;
