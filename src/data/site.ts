@@ -47,7 +47,7 @@ export const discordName = (href: string | null | undefined) => href?.split('/')
 export const navLinks = [
   { href: '/', label: 'Home' },
   { href: '/works', label: 'Works' },
-  { href: '/clients', label: 'Clients' },
+  { href: '/clients', label: 'Vtubers' },
   { href: '/pricing', label: 'Pricing' },
   { href: '/terms', label: 'Terms' },
   { href: '/contact', label: 'Contact' },
