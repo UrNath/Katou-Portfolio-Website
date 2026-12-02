@@ -28,7 +28,7 @@ html.cp-landed .client:not([hidden]) .char-echo { animation: cp-echo .45s ease b
 /* a card: the exact slice of that client's page background, a glowing top edge */
 .cp-card { position: absolute; padding: 0; border: 0; margin: 0; background: var(--void); overflow: hidden; opacity: 0; cursor: pointer; outline: none; }
 .cp-card:focus-visible { outline: none; }
-.cp-bg { position: absolute; overflow: hidden; pointer-events: none; }
+.cp-bg { position: absolute; overflow: hidden; pointer-events: none; contain: layout paint; }
 .cp-bg > .cp-stage { position: absolute; inset: 0; zoom: var(--ui-scale, 1); } /* the stage copy renders at the page's own scale */
 .cp-edge { position: absolute; left: 0; right: 0; top: 0; height: var(--edge-h, 6px); background: var(--edge); box-shadow: 0 0 14px var(--edge), 0 0 4px var(--edge); transition: opacity .2s; }
 

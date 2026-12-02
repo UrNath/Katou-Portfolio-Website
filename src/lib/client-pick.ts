@@ -321,7 +321,11 @@ function init(api: NonNullable<Window['nkClients']>, ov: HTMLElement, top: HTMLE
         } else if (snap) {
           card(k, dx, dy, lerp(snap[k].sc, sc, blend), lerp(snap[k].br, br, blend), a > 0 ? 1 : 0, lerp(snap[k].bob, 0, blend));
           HF[k].setAttribute('opacity', (hOp[k] * (1 - clamp(u / 90))).toFixed(3));
-        } else card(k, dx, dy, sc, br, a > 0 ? 1 : 0);
+        } else if (a > 0 || lite()) card(k, dx, dy, sc, br, a > 0 ? 1 : 0);
+        // Warm-up: until a card is released it sits in place at 1% opacity, so the stage copy, the model and its drop shadow
+        // are already rasterised while the page change plays. Fully hidden or off screen layers are skipped by the browser,
+        // which made the first visible frame of the fly-in freeze for a moment.
+        else card(k, 0, 0, 1, 1, .01);
       });
       if (picked) {
         if (u >= 110) models.forEach((md) => md.nm.classList.remove('on'));

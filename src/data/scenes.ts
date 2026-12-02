@@ -37,7 +37,6 @@ export const banners: Record<string, SceneArt> = {
     w: 1600, h: 200, anchor: [1, .5],
     layers: [
       { src: b('pidgeira', 'base'), intro: 'fade' },
-      { src: b('pidgeira', 'streaks'), intro: 'streak', delay: 180 },
       { src: b('pidgeira', 'reticle'), box: [1000, 100, 300], intro: 'scope', delay: 260 },
       { src: b('pidgeira', 'shards'), intro: 'rise', delay: 120 },
       { src: b('pidgeira', 'snow'), tile: [400, 200], intro: 'fade', loop: 'down', delay: 400 },
