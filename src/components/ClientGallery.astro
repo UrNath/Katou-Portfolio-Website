@@ -15,8 +15,8 @@ const socialOrder = ['youtube', 'discord', 'tiktok'] as const;
 const socialLabel = { youtube: 'YouTube', discord: 'Discord', tiktok: 'TikTok' };
 ---
 
-<section class="roster" data-roster aria-label="Meet the Clients">
-  <h1 class="sr">Meet the Clients</h1>
+<section class="roster" data-roster aria-label="Vtubers">
+  <h1 class="sr">Vtubers</h1>
 
   <nav class="roster-nav" aria-label="Choose a client">
     <div class="roster-names">
@@ -49,7 +49,7 @@ const socialLabel = { youtube: 'YouTube', discord: 'Discord', tiktok: 'TikTok' }
             <span class="bg-band">{`${client.label} `.repeat(6)}</span>
           </div>
           {profile.skins.map((skin, skinIndex) => (
-            <div class:list={['char', skin.art?.framed && 'is-framed', skin.art?.fadeFoot && 'fade-foot']} data-skin={skin.id} hidden={skinIndex !== 0}
+            <div class:list={['char', skin.art?.framed && 'is-framed', skin.art?.fadeFoot && 'fade-foot']} data-skin={skin.id} hidden={skinIndex !== 0} data-eye-y={skin.art?.eyes?.y}
               style={skin.art ? `--h:${skin.art.height_pct}%;--b:${skin.art.bottom_pct}%;--r:${skin.art.right_pct}%;--ratio:${skin.art.framed ? '4/3' : `${skin.art.width}/${skin.art.height}`};--focus:${skin.art.focus ?? '50% 50%'}` : undefined}>
               <div class="char-move character-depth">
                 {skin.art ? (
@@ -57,6 +57,7 @@ const socialLabel = { youtube: 'YouTube', discord: 'Discord', tiktok: 'TikTok' }
                     <span class="char-echo" style={`--art:url(${skin.art.src})`}></span>
                     <img class="char-art" src={skin.art.src} width={skin.art.width} height={skin.art.height} alt=""
                       loading={index === 0 && skinIndex === 0 ? 'eager' : 'lazy'} decoding="async" draggable="false" />
+                    {profile.skins.length > 1 && <span class="char-sil" style={`--art:url(${skin.art.src})`}></span>}
                   </>
                 ) : (
                   /* PLACEHOLDER: no character art has been supplied for this client yet. */
@@ -68,6 +69,7 @@ const socialLabel = { youtube: 'YouTube', discord: 'Discord', tiktok: 'TikTok' }
               </div>
             </div>
           ))}
+          {profile.skins.length > 1 && <><span class="swap-flash"></span><span class="swap-ring"></span></>}
         </div>
 
         <div class="info">
@@ -428,18 +430,67 @@ const socialLabel = { youtube: 'YouTube', discord: 'Discord', tiktok: 'TikTok' }
         const id = button.dataset.skinPick!;
         client.querySelectorAll<HTMLButtonElement>('[data-skin-pick]').forEach((other) =>
           other.setAttribute('aria-pressed', String(other === button)));
-        client.querySelectorAll<HTMLElement>('.char').forEach((char) => {
-          const on = char.dataset.skin === id;
-          if (on && char.hidden) {
-            char.classList.add('is-swapping');
-            char.addEventListener('animationend', () => char.classList.remove('is-swapping'), { once: true });
-          }
-          char.hidden = !on;
-        });
+        swapSkin(client, id);
         client.querySelectorAll<HTMLElement>('[data-skin-bg]').forEach((bg) =>
           bg.toggleAttribute('data-on', bg.dataset.skinBg === id));
       });
     });
+
+    // ---- Skin switch: flash burst ----
+    // The old skin flashes white and shrinks, a ring of light bursts from the new skin's eye line,
+    // and the new skin pops in white and fades into colour. Transform and opacity only.
+    // Reduced motion and the fx-lite tier get a short crossfade.
+    const skinRuns = new WeakMap<HTMLElement, { anims: Animation[]; done: () => void }>();
+    function swapSkin(client: HTMLElement, id: string) {
+      skinRuns.get(client)?.done();
+      const chars = Array.from(client.querySelectorAll<HTMLElement>('.char'));
+      const from = chars.find((char) => !char.hidden);
+      const to = chars.find((char) => char.dataset.skin === id);
+      if (!to || from === to) return;
+      if (!from) { to.hidden = false; return; }
+      to.hidden = false;
+      const anims: Animation[] = [];
+      const A = (el: Element | null, frames: Keyframe[], options: KeyframeAnimationOptions) => {
+        if (el) anims.push(el.animate(frames, { fill: 'both', ...options }));
+      };
+      const simple = reduced.matches || document.documentElement.classList.contains('fx-lite');
+      let total: number;
+      if (simple) {
+        A(from, [{ opacity: 1 }, { opacity: 0 }], { duration: 200 });
+        A(to, [{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
+        total = 200;
+      } else {
+        const stageBox = client.querySelector<HTMLElement>('.stage')!;
+        const stageRect = stageBox.getBoundingClientRect();
+        const box = to.getBoundingClientRect();
+        const cx = box.left + box.width / 2 - stageRect.left;
+        const cy = box.top + box.height * (Number(to.dataset.eyeY) || 45) / 100 - stageRect.top;
+        const ring = client.querySelector<HTMLElement>('.swap-ring');
+        const flash = client.querySelector<HTMLElement>('.swap-flash');
+        if (ring) { ring.style.left = `${cx}px`; ring.style.top = `${cy}px`; ring.style.width = `${box.height * .6}px`; }
+        flash?.style.setProperty('--fx', `${cx}px`);
+        flash?.style.setProperty('--fy', `${cy}px`);
+        const echoIn = 'translate(-7%, 1.5%) scale(1.03)';
+        A(from.querySelector('.char-sil'), [{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });
+        A(from.querySelector('.char-echo'), [{ opacity: .5 }, { opacity: 0 }], { duration: 160 });
+        A(from, [{ transform: 'none', opacity: 1 }, { transform: 'scale(.96)', opacity: 1, offset: .5 }, { transform: 'scale(.9)', opacity: 0 }], { duration: 340, easing: 'ease-in' });
+        A(flash, [{ opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: 0 }], { duration: 620, delay: 140, easing: 'ease-out' });
+        A(ring, [{ transform: 'translate(-50%, -50%) scale(.15)', opacity: 1 }, { transform: 'translate(-50%, -50%) scale(2.4)', opacity: 0 }], { duration: 620, delay: 160, easing: 'cubic-bezier(.2, .7, .2, 1)' });
+        A(to, [{ transform: 'scale(1.07)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 400, delay: 260, easing: 'cubic-bezier(.2, 1.2, .3, 1)' });
+        A(to.querySelector('.char-sil'), [{ opacity: 1 }, { opacity: 1, offset: .5 }, { opacity: 0 }], { duration: 780, easing: 'ease-in' });
+        A(to.querySelector('.char-echo'), [{ opacity: 0, transform: 'translate(-22%, 1.5%) scale(1.03)' }, { opacity: 0, offset: .5 }, { opacity: .5, transform: echoIn }], { duration: 900, easing: 'cubic-bezier(.16, .8, .2, 1)' });
+        total = 900;
+      }
+      let timer = 0;
+      const done = () => {
+        clearTimeout(timer);
+        from.hidden = true;
+        anims.forEach((anim) => anim.cancel());
+        skinRuns.delete(client);
+      };
+      timer = window.setTimeout(done, total + 20);
+      skinRuns.set(client, { anims, done });
+    }
 
     // ---- Highlight diamonds ----
     const gems = Array.from(stage.querySelectorAll<HTMLButtonElement>('.gem'));
@@ -682,6 +733,12 @@ const socialLabel = { youtube: 'YouTube', discord: 'Discord', tiktok: 'TikTok' }
   .char-echo { position: absolute; inset: 0; background: var(--accent); opacity: .5; -webkit-mask: var(--art) bottom / contain no-repeat; mask: var(--art) bottom / contain no-repeat; transform: translate(-7%, 1.5%) scale(1.03); transform-origin: bottom; }
   /* Rectangular art without a cutout: the whole illustration in a lit frame. */
   .is-framed .char-art { object-fit: cover; object-position: var(--focus, 50% 50%); border: 3px solid var(--rim); border-radius: 14px; rotate: -2.5deg; filter: none; box-shadow: 0 0 34px color-mix(in srgb, var(--accent) 55%, transparent), 16px 24px 30px rgb(0 0 0 / .42); }
+  /* Skin switch (flash burst): a white copy of the silhouette, plus a glow and a ring on the stage. Hidden at rest. */
+  .char-sil { position: absolute; inset: 0; background: white; opacity: 0; pointer-events: none; -webkit-mask: var(--art) bottom / contain no-repeat; mask: var(--art) bottom / contain no-repeat; }
+  .is-framed .char-sil { -webkit-mask: none; mask: none; border-radius: 14px; rotate: -2.5deg; }
+  .swap-flash, .swap-ring { position: absolute; pointer-events: none; opacity: 0; }
+  .swap-flash { inset: 0; background: radial-gradient(circle at var(--fx, 70%) var(--fy, 45%), rgb(255 255 255 / .7), color-mix(in srgb, var(--accent) 30%, transparent) 22%, transparent 48%); }
+  .swap-ring { width: 300px; aspect-ratio: 1; border-radius: 50%; border: 3px solid var(--rim); box-shadow: 0 0 40px var(--accent), inset 0 0 30px var(--accent); }
   .is-framed .char-echo { -webkit-mask: none; mask: none; border-radius: 14px; rotate: -2.5deg; transform: translate(-4.5%, 5%); opacity: .55; }
   .art-placeholder { display: grid; place-content: center; gap: .35rem; width: 100%; height: 100%; border: 2px dashed var(--accent); border-radius: 18px; background: repeating-linear-gradient(-45deg, rgb(255 255 255 / .05) 0 14px, transparent 14px 28px), rgb(0 0 0 / .22); color: var(--rim); text-align: center; text-transform: uppercase; letter-spacing: .14em; font-size: clamp(.7rem, calc(1 * var(--u-vw)), .85rem); box-shadow: 0 0 34px color-mix(in srgb, var(--accent) 35%, transparent), 16px 22px 30px rgb(0 0 0 / .35); }
   .art-placeholder strong { font-size: 1.6em; letter-spacing: .08em; }
@@ -756,8 +813,8 @@ const socialLabel = { youtube: 'YouTube', discord: 'Discord', tiktok: 'TikTok' }
     .is-leaving [data-seq] { animation: seq-out 240ms ease-in both; animation-delay: calc((6 - var(--i)) * 14ms); }
     .is-leaving .gems li { animation: gem-out 240ms ease-in both; animation-delay: calc((2 - var(--n)) * 30ms); }
     .is-entering .stage-bg { animation: bg-in 900ms cubic-bezier(.2, .7, .2, 1) both; }
-    .is-entering .char, .char.is-swapping { animation: char-in 760ms cubic-bezier(.16, .8, .2, 1) both; }
-    .is-entering .char-echo, .is-swapping .char-echo { animation: echo-in 760ms cubic-bezier(.16, .8, .2, 1) 160ms both; }
+    .is-entering .char { animation: char-in 760ms cubic-bezier(.16, .8, .2, 1) both; }
+    .is-entering .char-echo { animation: echo-in 760ms cubic-bezier(.16, .8, .2, 1) 160ms both; }
     .is-entering [data-seq] { animation: seq-in 560ms cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(80ms + var(--i) * 55ms); }
     .is-entering .gems li { animation: gem-in 620ms cubic-bezier(.2, 1.3, .3, 1) both; animation-delay: calc(300ms + var(--n) * 110ms); }
     [data-dir="prev"] .is-entering .gems li { animation-delay: calc(300ms + (2 - var(--n)) * 110ms); }

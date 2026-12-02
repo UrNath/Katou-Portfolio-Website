@@ -24,7 +24,7 @@ export function getRoutes(prices: { editing: string; web: string }): RouteItem[]
       meta: 'Editing & web design',
       icon: 'scissors',
     },
-    { href: '/clients', label: 'Meet the Clients!', meta: 'Creators I edit for', icon: 'film' },
+    { href: '/clients', label: 'Vtubers', meta: 'Creators I edit for', icon: 'film' },
     {
       href: '/terms',
       label: 'Terms',
