@@ -252,3 +252,21 @@
 .px-tile[hidden], .px-ms-group[hidden] { display: none; }
 /* The site is zoomed by --ui-scale (site.css); the window undoes it so it fits the screen in real pixels, like the video player. */
 .px-dlg { zoom: calc(1 / var(--ui-scale, 1)); }
+
+/* ---- First screen: page header + Short form fit the window (sized by the fit script in pricing.astro) ---- */
+.px-grp.px-first { display: flex; flex-direction: column; justify-content: center; padding-block: 0; }
+.px-first .px-fit { padding-block: clamp(18px, 2.6cqi, 36px); }
+/* Tight: a short window drops the blurbs and spacing before anything is scaled. */
+.px-tight .px-intro, .px-tight .px-first .px-grp-h p { display: none; }
+.px-tight .px-first .px-grp-h { margin-bottom: 12px; }
+.px-tight .px-first .px-fit { padding-block: 12px; }
+.px-tight .px-first .px-info { gap: 9px; padding-block: 16px 18px; }
+.px-tight .px-first .px-list.n1 .px-cv { min-height: 0; }
+.px-tight .px-first .px-cv { aspect-ratio: 16 / 7; }
+@container site (min-width: 760px) { .px-tight .px-first .px-list.n1 .px-cv { aspect-ratio: auto; } }
+/* Tighter: the card keeps its name, price and button. */
+.px-tighter .px-first :is(.px-mini, .px-who) { display: none; }
+.px-tighter .px-first .px-cv { aspect-ratio: 16 / 5; }
+@container site (min-width: 760px) { .px-tighter .px-first .px-list.n1 .px-cv { aspect-ratio: auto; } }
+.px-tightest .px-first .px-cv { display: none; }
+.px-tightest .px-first .px-list.n1 .px-svc { grid-template-columns: 1fr; grid-template-rows: none; }

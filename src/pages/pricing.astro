@@ -119,8 +119,8 @@ const cover = (s: Service) => {
     {groups.map((g) => {
       const items = services.filter((s) => s.group === g.name);
       return (
-        <section class="px-grp" id={g.id} aria-labelledby={`${g.id}-h`}>
-          <div class="wrap">
+        <section class:list={['px-grp', g.id === 'short-form' && 'px-first']} id={g.id} aria-labelledby={`${g.id}-h`}>
+          <div class:list={['wrap', g.id === 'short-form' && 'px-fit']}>
             <header class="px-grp-h">
               <h2 id={`${g.id}-h`}>{g.name}</h2>
               {g.id === 'monthly-bundles' && <span class:list={['status', slots.open === 0 && 'px-full']}><b>{slots.open} of {slots.total}</b>&nbsp;monthly slots open</span>}
@@ -138,7 +138,7 @@ const cover = (s: Service) => {
                     {c.kind === 'hub'
                       ? <div class="px-cv px-cv-hub" aria-hidden="true"><div class="px-cv-dots"><i></i><i></i><i></i></div><div class="px-cv-steps">{s.process?.map((p) => <span>{p}</span>)}</div></div>
                       : <div class:list={['px-cv', `px-cv-${c.kind}`]}>
-                          {c.imgs.map((src, i) => <img src={src} alt="" loading="lazy" decoding="async" class:list={[s.id === 'growth' && i === 3 && 'wide']} />)}
+                          {c.imgs.map((src, i) => <img src={src} alt="" loading={s.id === 'short' ? 'eager' : 'lazy'} decoding="async" class:list={[s.id === 'growth' && i === 3 && 'wide']} />)}
                           <span class="px-count ui"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" /></svg>{c.n} sample{c.n === 1 ? '' : 's'}</span>
                         </div>}
                     <div class="px-info">
@@ -376,6 +376,45 @@ const cover = (s: Service) => {
   const fromHash = () => { const id = location.hash.slice(1); if (D.services[id]) open(id); };
   addEventListener('hashchange', fromHash);
   fromHash();
+
+  // ---- First screen: the page header and the Short form group fit the window under the navbar ----
+  // On load and on every resize, at any ratio. If they are too tall, the optional blurbs go first (.px-tight),
+  // then the card's fact list (.px-tighter), then the group scales down, never below 72% (56% on very short windows).
+  const main = document.querySelector<HTMLElement>('#p-pricing')!;
+  const head = main.querySelector<HTMLElement>('.page-head');
+  const first = main.querySelector<HTMLElement>('.px-first');
+  const box = first?.querySelector<HTMLElement>('.px-fit');
+  function fit() {
+    if (!first || !box) return;
+    box.style.zoom = '';
+    first.style.minHeight = '';
+    main.classList.remove('px-tight', 'px-tighter', 'px-tightest');
+    const top = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
+    const measure = () => ({ room: innerHeight - top - (head?.getBoundingClientRect().height ?? 0), need: box.getBoundingClientRect().height });
+    let { room, need } = measure();
+    if (need > room) { main.classList.add('px-tight'); ({ room, need } = measure()); }
+    if (need > room) { main.classList.add('px-tighter'); ({ room, need } = measure()); }
+    // Last resort (a phone held sideways): the card drops its cover; the samples are one tap away.
+    if (need > room / (innerHeight < 520 ? .56 : .72)) { main.classList.add('px-tightest'); ({ room, need } = measure()); }
+    // Scaling also changes how text wraps, so measure again and correct (a few passes at most).
+    const floor = innerHeight < 520 ? .56 : .72;
+    let scale = 1;
+    for (let pass = 0; pass < 4 && need > room && scale > floor; pass++) {
+      scale = Math.max(floor, Math.floor(scale * ((room - 2) / need) * 100) / 100);
+      box.style.zoom = String(scale);
+      ({ room, need } = measure());
+    }
+    // The section fills the rest of the window, so the group sits centred in its own screen.
+    const rect = first.getBoundingClientRect();
+    const toLayout = rect.height ? first.offsetHeight / rect.height : 1;
+    first.style.minHeight = `${Math.floor(room * toLayout)}px`;
+  }
+  let fitFrame = 0;
+  const queueFit = () => { cancelAnimationFrame(fitFrame); fitFrame = requestAnimationFrame(fit); };
+  fit();
+  addEventListener('resize', queueFit);
+  document.fonts?.ready.then(queueFit);
+  first?.querySelectorAll('img').forEach((img) => { if (!img.complete) img.addEventListener('load', queueFit, { once: true }); });
 
   // ---- Jump tabs: highlight the group in view, glide to it on click (instant with reduced motion) ----
   const tabs = Array.from(document.querySelectorAll<HTMLAnchorElement>('.svc-tabs a'));
