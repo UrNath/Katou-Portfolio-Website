@@ -55,7 +55,7 @@ addons:
   - name: Thumbnail
     price: PHP 500 each (≈ $8)
 longNote: Long-form videos, vlogs, MVs, and normal videos are also available. Message me on Discord to talk it through.
-pickNote: Katou reads each request. A yes is not first-come. (Sample note.)
+pickNote: I read each request. A yes is not first-come. (Sample note.)
 ---
 
 One real package: PHP 1,000, up to 1 minute, YouTube Shorts or TikTok (9:16), unlimited minor revisions, 2 major revisions, 1 to 3 day turnaround. The minor/major definition is in src/data/terms.json. An extra major revision is PHP 250 (≈ $4). A thumbnail is PHP 500 (≈ $8). The dollar lines use the same rate as web design, ₱3,800 = $60. Add another tier here, plus one compare value per row, and Compare tiers shows again.

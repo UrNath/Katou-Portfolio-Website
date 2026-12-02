@@ -85,7 +85,7 @@ const art = site.characterArt;
     <section class="about" id="about-sec" aria-labelledby="about-title">
       <div class="wrap">
         {site.aboutVideo.src ? (
-          <div class="vid"><video src={site.aboutVideo.src} poster={site.aboutVideo.poster || undefined} muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback tabindex="-1" aria-label="About Katou video"></video></div>
+          <div class="vid"><video src={site.aboutVideo.src} poster={site.aboutVideo.poster || undefined} muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback tabindex="-1" aria-label="About me video"></video></div>
         ) : (
           <div class="vid" role="img" aria-label="Placeholder: About video coming soon">
             <span class="rec ui">Rec</span><span class="tc ui">00:00:00:00</span>
@@ -94,7 +94,7 @@ const art = site.characterArt;
         )}
         <div>
           <p class="sec-no"><b>03</b> Profile</p>
-          <h2 class="h2" id="about-title">About Katou</h2>
+          <h2 class="h2" id="about-title">About me</h2>
           <p class="body">{site.description}</p>
           <dl class="statline ui">
             <div><dt>Edits</dt><dd>{clips.length}</dd></div>

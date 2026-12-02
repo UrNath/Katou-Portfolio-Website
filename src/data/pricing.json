@@ -195,7 +195,7 @@
     ]
   ],
   "hub": {
-    "intro": "Give your community a home: your lore, your commission prices, your best clips and every link, on a site that looks like you. The site you are on is one.",
+    "intro": "A site for your lore, your commission prices, your best clips and every link. The site you are on is one.",
     "tiers": [
       {
         "name": "Link Hub",
@@ -233,7 +233,7 @@
     ],
     "care": {
       "name": "Monthly care",
-      "text": "I keep your hub fresh: new clips, schedule and price changes, small fixes. Add it to any site.",
+      "text": "I add new clips, update your schedule and prices, and make small fixes. Add it to any site.",
       "price": "$20 / month"
     },
     "bigger": "Bigger project, like a store or a web app? Message me and we'll scope it."

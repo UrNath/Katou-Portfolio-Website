@@ -115,7 +115,7 @@ addons:
     price: $10
   - name: Maintenance
     price: $20/month
-pickNote: Katou reads each brief. A yes is not first-come. (Sample note.)
+pickNote: I read each brief. A yes is not first-come. (Sample note.)
 ---
 
 Approved web design prices. USD is the listed price. The peso line is an approximation. No launch discount.

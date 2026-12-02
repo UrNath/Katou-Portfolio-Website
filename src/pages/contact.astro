@@ -8,7 +8,7 @@ import { slots } from '../data/pricing';
 const discord = socials.find((s) => s.id === 'discord');
 const tag = discord?.href.split('/').filter(Boolean).pop() ?? 'nassukatou';
 ---
-<Site page="contact" title="Contact" description={`Message Katou on Discord (${tag}) or send a commission request by email.`}>
+<Site page="contact" title="Contact" description={`Message me on Discord (${tag}) or send a commission request by email.`}>
   <main class="page on" id="p-contact">
     <section class="page-head slim dots" style="--hh: var(--katou)">
       <div class="wrap"><div class="ph-row"><div class="ph-title"><p class="kicker ui"><span class="slashes"></span><span>Say hi on Discord</span></p><h1 class="name">Contact</h1></div></div></div>
@@ -32,7 +32,7 @@ const tag = discord?.href.split('/').filter(Boolean).pop() ?? 'nassukatou';
         <div class="mailrow ui"><span>Prefer email?</span><code id="mail-addr">{site.email}</code><button class="mini" type="button" data-copy={site.email} data-label="Copy">Copy</button></div>
       </div>
       <form class="form" id="ct-form" aria-labelledby="form-title" action={`mailto:${site.email}`} method="post" enctype="text/plain" data-email={site.email}>
-        <h2 id="form-title">Email Katou</h2>
+        <h2 id="form-title">Email me</h2>
         <p class="form-note">Prefer email? This form opens a draft in your email app and nothing is stored on a server.</p>
         <div class="two">
           <div class="field"><label class="ui" for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" required /></div>
@@ -43,7 +43,7 @@ const tag = discord?.href.split('/').filter(Boolean).pop() ?? 'nassukatou';
           <div class="field"><label class="ui" for="f-links">Links</label><input id="f-links" name="links" inputmode="url" placeholder="VOD or reference (optional)" /></div>
         </div>
         <div class="field"><label class="ui" for="f-msg">Message</label><textarea id="f-msg" name="message" required></textarea></div>
-        <button class="btn gold" type="submit">Email Katou</button>
+        <button class="btn gold" type="submit">Email me</button>
         <p class="form-note">This opens a draft in your email app. It does not send mail by itself.</p>
         <p class="sent" id="sent" role="status" hidden></p>
         <textarea class="draft" id="draft" hidden readonly aria-label="Message draft"></textarea>
