@@ -1,16 +1,42 @@
 {
-  "slots": { "total": 4, "taken": 0 },
+  "slots": {
+    "total": 4,
+    "taken": 0
+  },
   "edits": [
     {
       "id": "video",
       "name": "Video edit",
-      "who": "A highlight or normal YouTube video cut from your stream or footage.",
-      "price": "PHP 3,000",
-      "usd": "≈ $47",
-      "unit": "video",
-      "rows": [["Length", "8 to 15 minutes"], ["Format", "YouTube, 16:9"], ["Revisions", "Unlimited minor, 2 major"], ["Turnaround", ""]],
+      "who": "A highlight or normal YouTube video from your stream or footage, priced by its length.",
+      "price": "PHP 500",
+      "usd": "≈ $8",
+      "unit": "minute",
+      "rows": [
+        [
+          "Normal edit",
+          "PHP 500 / min"
+        ],
+        [
+          "High-retention edit",
+          "PHP 1,000 / min"
+        ],
+        [
+          "Billed",
+          "Per minute, no minimum"
+        ],
+        [
+          "Revisions",
+          "Unlimited minor, 2 major"
+        ],
+        [
+          "Turnaround",
+          ""
+        ]
+      ],
       "cta": "Commission a video",
-      "contact": "video-edit"
+      "contact": "video-edit",
+      "from": true,
+      "note": "Normal: subtitles, motion graphics and a few effects. High-retention: the same effects and pacing as my shorts."
     },
     {
       "id": "mv",
@@ -19,9 +45,28 @@
       "price": "Quote",
       "usd": "",
       "unit": "per song",
-      "rows": [["Format", "YouTube, 16:9"], ["Price", "Depends on length and art"], ["Revisions", "Unlimited minor, 2 major"], ["Turnaround", ""]],
+      "rows": [
+        [
+          "Format",
+          "YouTube, 16:9"
+        ],
+        [
+          "Price",
+          "Depends on length and art"
+        ],
+        [
+          "Revisions",
+          "Unlimited minor, 2 major"
+        ],
+        [
+          "Turnaround",
+          ""
+        ]
+      ],
       "cta": "Ask for an MV quote",
-      "contact": "mv-edit"
+      "contact": "mv-edit",
+      "from": false,
+      "note": ""
     }
   ],
   "shortBlurb": "A clip from your stream for Shorts and TikTok, with captions and timing that keep people watching.",
@@ -30,54 +75,201 @@
     {
       "id": "starter",
       "name": "Starter Clip Retainer",
-      "tag": "Save about 15%",
+      "tag": "Thumbnails free",
       "who": "For streamers starting on Shorts and TikTok, streaming once or twice a week.",
       "sizes": [
-        { "shorts": 8, "highlights": 0, "thumbnails": 8, "price": 10000, "usd": 158, "save": 2000 },
-        { "shorts": 10, "highlights": 0, "thumbnails": 10, "price": 12500, "usd": 197, "save": 2500 },
-        { "shorts": 12, "highlights": 0, "thumbnails": 12, "price": 15000, "usd": 237, "save": 3000 }
+        {
+          "shorts": 8,
+          "highlights": 0,
+          "thumbnails": 8,
+          "price": 7500,
+          "usd": 118,
+          "save": 4500
+        },
+        {
+          "shorts": 10,
+          "highlights": 0,
+          "thumbnails": 10,
+          "price": 9000,
+          "usd": 142,
+          "save": 6000
+        },
+        {
+          "shorts": 12,
+          "highlights": 0,
+          "thumbnails": 12,
+          "price": 10500,
+          "usd": 166,
+          "save": 7500
+        }
       ],
       "start": 1,
-      "rows": [["Each short", "Up to 1 min, 9:16"], ["Revisions", "Unlimited minor, 2 major"], ["Delivery", "Weekly batches"], ["Unused clips", "Roll over 1 month"]],
+      "rows": [
+        [
+          "Each short",
+          "Up to 1 min, 9:16"
+        ],
+        [
+          "Revisions",
+          "Unlimited minor, 2 major"
+        ],
+        [
+          "Delivery",
+          "Weekly batches"
+        ],
+        [
+          "Unused clips",
+          "Roll over 1 month"
+        ]
+      ],
       "cta": "Pick Starter",
-      "contact": "bundle-starter"
+      "contact": "bundle-starter",
+      "note": ""
     },
     {
       "id": "growth",
       "name": "Growth Streamer Retainer",
       "tag": "Shorts + YouTube",
-      "who": "For weekly streamers who want Shorts and a YouTube channel with highlight videos.",
+      "who": "For weekly streamers who also want a YouTube channel. Use your allowance on shorts, or swap any part of it for normal videos.",
       "sizes": [
-        { "shorts": 16, "highlights": 2, "thumbnails": 18, "price": 26500, "usd": 418, "save": 4500 },
-        { "shorts": 18, "highlights": 3, "thumbnails": 21, "price": 32000, "usd": 505, "save": 5500 },
-        { "shorts": 20, "highlights": 4, "thumbnails": 24, "price": 37500, "usd": 592, "save": 6500 }
+        {
+          "shorts": 16,
+          "highlights": 0,
+          "thumbnails": 16,
+          "price": 14000,
+          "usd": 221,
+          "save": 10000,
+          "allowance": 16000
+        },
+        {
+          "shorts": 18,
+          "highlights": 0,
+          "thumbnails": 18,
+          "price": 15500,
+          "usd": 245,
+          "save": 11500,
+          "allowance": 18000
+        },
+        {
+          "shorts": 20,
+          "highlights": 0,
+          "thumbnails": 20,
+          "price": 17000,
+          "usd": 268,
+          "save": 13000,
+          "allowance": 20000
+        }
       ],
       "start": 1,
-      "rows": [["Each highlight", "8 to 15 min, 16:9"], ["Revisions", "Unlimited minor, 2 major"], ["Delivery", "Weekly batches"], ["Unused clips", "Roll over 1 month"]],
+      "rows": [
+        [
+          "Example",
+          "16 shorts = 10 shorts + a 14-min video"
+        ],
+        [
+          "Revisions",
+          "Unlimited minor, 2 major"
+        ],
+        [
+          "Unused clips",
+          "Roll over 1 month"
+        ]
+      ],
       "cta": "Pick Growth",
-      "contact": "bundle-growth"
+      "contact": "bundle-growth",
+      "note": "Swap shorts for normal videos at PHP 425 a minute (85% of PHP 500). Each short is PHP 1,000 of your allowance."
     }
   ],
   "steps": [
-    ["Pick a plan and size", "Pay for the month upfront"],
-    ["Send VODs or timestamps", "Whenever you stream, on Discord"],
-    ["Get clips every week", "Unused clips roll over one month"]
+    [
+      "Pick a plan and size",
+      "Pay for the month upfront"
+    ],
+    [
+      "Send VODs or timestamps",
+      "Whenever you stream, on Discord"
+    ],
+    [
+      "Get clips every week",
+      "Unused clips roll over one month"
+    ]
   ],
   "hub": {
     "intro": "Give your community a home: your lore, your commission prices, your best clips and every link, on a site that looks like you. The site you are on is one.",
     "tiers": [
-      { "name": "Link Hub", "who": "One page for your links, schedule and latest clips.", "points": ["1 custom page", "Free hosting on a free subdomain", "2 revision rounds", "5 to 10 days"] },
-      { "name": "Creator Portfolio", "tag": "Best for VTubers", "who": "Lore and about, a clip wall from YouTube, TikTok and Twitch, and a contact form.", "points": ["3 to 4 pages", "Clip grid and contact form", "Help connecting your domain", "2 revision rounds, 14 days of fixes", "2 to 3 weeks"] },
-      { "name": "Full Creator Hub", "who": "Lore, a commission page with your prices, filterable clips and animation.", "points": ["5 to 7 pages, mockup first", "Commission and pricing page", "Domain, hosting and analytics set up", "3 revision rounds, 30 days of support", "3 to 5 weeks"] }
+      {
+        "name": "Link Hub",
+        "who": "One page for your links, schedule and latest clips.",
+        "points": [
+          "1 custom page",
+          "Free hosting on a free subdomain",
+          "2 revision rounds",
+          "5 to 10 days"
+        ]
+      },
+      {
+        "name": "Creator Portfolio",
+        "tag": "Best for VTubers",
+        "who": "Lore and about, a clip wall from YouTube, TikTok and Twitch, and a contact form.",
+        "points": [
+          "3 to 4 pages",
+          "Clip grid and contact form",
+          "Help connecting your domain",
+          "2 revision rounds, 14 days of fixes",
+          "2 to 3 weeks"
+        ]
+      },
+      {
+        "name": "Full Creator Hub",
+        "who": "Lore, a commission page with your prices, filterable clips and animation.",
+        "points": [
+          "5 to 7 pages, mockup first",
+          "Commission and pricing page",
+          "Domain, hosting and analytics set up",
+          "3 revision rounds, 30 days of support",
+          "3 to 5 weeks"
+        ]
+      }
     ],
-    "care": { "name": "Monthly care", "text": "I keep your hub fresh: new clips, schedule and price changes, small fixes. Add it to any site.", "price": "$20 / month" },
+    "care": {
+      "name": "Monthly care",
+      "text": "I keep your hub fresh: new clips, schedule and price changes, small fixes. Add it to any site.",
+      "price": "$20 / month"
+    },
     "bigger": "Bigger project, like a store or a web app? Message me and we'll scope it."
   },
   "faq": [
-    ["Do I need a monthly plan?", "No. Commission one edit at a time for as long as you like. Bundles are there for when you post every week and want to save."],
-    ["How do I pay for a monthly bundle?", "Upfront, once a month, before that month's work starts. Your slot is held for you as long as the bundle continues."],
-    ["What if I stream less one month?", "Clips you don't use roll over to the next month, once. After that they expire."],
-    ["Can I switch plans or sizes?", "Yes, from the next month. Tell me before your next payment."],
-    ["What counts as a minor or major revision?", "Minor is a small fix like a caption or a cut. Major is a new direction for the clip. The full rules are in the Terms."]
+    [
+      "Do I need a monthly plan?",
+      "No. Commission one edit at a time for as long as you like. Bundles are there for when you post every week and want to save."
+    ],
+    [
+      "How is a video edit priced?",
+      "By length, rounded up to the minute, with no minimum. A normal edit (subtitles, motion graphics, a few effects) is PHP 500 a minute. A high-retention edit with the same effects and pacing as my shorts is PHP 1,000 a minute. So a 10-minute normal video is PHP 5,000."
+    ],
+    [
+      "How do I pay for a monthly bundle?",
+      "Upfront, once a month, before that month's work starts. Your slot is held for you as long as the bundle continues."
+    ],
+    [
+      "How are bundles priced?",
+      "Each short counts at PHP 1,000, and every size up takes another PHP 500 off: PHP 500 off the smallest Starter, up to PHP 3,000 off the biggest Growth. Every thumbnail is free."
+    ],
+    [
+      "How does swapping for normal videos work?",
+      "In the Growth bundle your shorts are an allowance: each short is PHP 1,000 of it. Any part can go to normal YouTube videos (subtitles, motion graphics, a few effects) at PHP 425 a minute instead of PHP 500. For example, Growth 16 covers 10 shorts plus a 14-minute video."
+    ],
+    [
+      "What if I stream less one month?",
+      "Clips you don't use roll over to the next month, once. After that they expire."
+    ],
+    [
+      "Can I switch plans or sizes?",
+      "Yes, from the next month. Tell me before your next payment."
+    ],
+    [
+      "What counts as a minor or major revision?",
+      "Minor is a small fix like a caption or a cut. Major is a new direction for the clip. The full rules are in the Terms."
+    ]
   ]
 }

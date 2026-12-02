@@ -12,8 +12,8 @@ export type Row = [string, string];
 export interface BundleSize { shorts: number; highlights: number; thumbnails: number; price: number; usd: number; save: number }
 
 export const pricing = raw as typeof raw & {
-  edits: { id: string; name: string; who: string; price: string; usd: string; unit: string; rows: Row[]; cta: string; contact: string }[];
-  bundles: { id: string; name: string; tag: string; who: string; sizes: BundleSize[]; start: number; rows: Row[]; cta: string; contact: string }[];
+  edits: { id: string; name: string; who: string; price: string; usd: string; unit: string; from: boolean; note: string; rows: Row[]; cta: string; contact: string }[];
+  bundles: { id: string; name: string; tag: string; who: string; note: string; sizes: BundleSize[]; start: number; rows: Row[]; cta: string; contact: string }[];
   hub: { intro: string; tiers: { name: string; tag?: string; who: string; points: string[] }[]; care: { name: string; text: string; price: string }; bigger: string };
 };
 

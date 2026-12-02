@@ -26,57 +26,64 @@ const discord = socials.find((s) => s.id === 'discord')?.href ?? '/contact';
           <div class="ph-title"><p class="kicker ui"><span class="slashes"></span><span>Services</span></p><h1 class="name">Pricing</h1></div>
           <div class="px-head-side">
             <span class="status">Commissions {labelFor(status.editing).toLowerCase()}</span>
-            <nav class="svc-tabs" aria-label="Jump to"><a class="tab on" href="#edits">Edits</a><a class="tab" href="#bundles">Monthly bundles</a><a class="tab" href="#hub">Creator Hub</a></nav>
+            <nav class="svc-tabs" aria-label="Jump to"><a class="tab on" href="#edits">Edits</a><a class="tab" href="#bundles">Monthly bundles</a><a class="tab" href="#hub">Creator Hub <span class="px-tab-sub">websites</span></a></nav>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="px-sec" id="edits" aria-labelledby="edits-title">
-      <div class="wrap">
-        <div class="px-sec-h" data-rise style="--i:1"><div><h2 id="edits-title">Video editing</h2><p>Pay per edit, no plan needed. Send one stream, get one edit back, and see how I cut your content.</p></div></div>
-        <div class="px-eds">
+    <!-- Each .px-screen fills the window under the navbar, and its content is scaled down if it would not fit (see the script). -->
+    <section class="px-sec px-screen" id="edits" data-fit="first" aria-labelledby="edits-title">
+      <div class="wrap px-fit">
+        <div class="px-sec-h" data-rise style="--i:1"><h2 id="edits-title">Video editing</h2><p>Pay per edit, no plan needed. Send one stream, get one edit back, and see how I cut your content.</p></div>
+        <div class="px-eds px-row">
           <article class="px-ed px-gold" data-rise style="--i:2">
             <span class="px-tag">Start here</span>
             <h3>{short.name}</h3>
             <p class="px-who">{pricing.shortBlurb}</p>
             <div class="px-pr"><b>{short.price}</b><span class="ui">/ {short.unit}</span><span class="px-usd">{pricing.shortUsd}</span></div>
-            <dl class="px-facts">{filled(shortRows).map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+            <dl class="px-grid">{filled(shortRows).map(([k, v]) => <div><dt class="ui">{k}</dt><dd>{v}</dd></div>)}</dl>
             <a class="btn gold" href={contact('short-edit')}>{editCta('Commission a short')}</a>
           </article>
           {pricing.edits.map((ed, n) => (
             <article class:list={['px-ed', ed.id === 'mv' && 'px-quote']} data-rise style={`--i:${3 + n}`}>
               <h3>{ed.name}</h3>
               <p class="px-who">{ed.who}</p>
-              <div class="px-pr"><b>{ed.price}</b><span class="ui">/ {ed.unit}</span>{ed.usd && <span class="px-usd">{ed.usd}</span>}</div>
-              <dl class="px-facts">{filled(ed.rows).map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+              <div class="px-pr">{ed.from && <span class="ui px-from">From</span>}<b>{ed.price}</b><span class="ui">/ {ed.unit}</span>{ed.usd && <span class="px-usd">{ed.usd}</span>}</div>
+              <dl class="px-grid">{filled(ed.rows).map(([k, v]) => <div><dt class="ui">{k}</dt><dd>{v}</dd></div>)}</dl>
+              {ed.note && <p class="px-who px-small">{ed.note}</p>}
               <a class="btn line" href={contact(ed.contact)}><span>{editCta(ed.cta)}</span></a>
             </article>
           ))}
         </div>
-        <div class="px-more">
-          {editing.addons.length > 0 && (
-            <div><p class="ui px-lbl">Add-ons</p>{editing.addons.map((a) => <div class="addon-row"><span>{a.name}</span><span>{addon(a.price)}</span></div>)}</div>
-          )}
-          <div><p class="ui px-lbl">I take</p><div class="px-chips">{editing.take.map((t) => <span>{t}</span>)}</div></div>
-          {editing.dont.length > 0 && <div><p class="ui px-lbl">I don't take</p><div class="px-chips px-no">{editing.dont.map((t) => <span>{t}</span>)}</div></div>}
-        </div>
+        <p class="px-swipe ui" aria-hidden="true">Swipe to see all 3 →</p>
+      </div>
+    </section>
+    <section class="px-band" aria-label="Add-ons and what I take">
+      <div class="wrap px-more">
+        {editing.addons.length > 0 && (
+          <div><p class="ui px-lbl">Add-ons</p>{editing.addons.map((a) => <div class="addon-row"><span>{a.name}</span><span>{addon(a.price)}</span></div>)}</div>
+        )}
+        <div><p class="ui px-lbl">I take</p><div class="px-chips">{editing.take.map((t) => <span>{t}</span>)}</div></div>
+        {editing.dont.length > 0 && <div><p class="ui px-lbl">I don't take</p><div class="px-chips px-no">{editing.dont.map((t) => <span>{t}</span>)}</div></div>}
       </div>
     </section>
 
-    <section class="px-sec" id="bundles" aria-labelledby="bundles-title">
-      <div class="wrap">
+    <section class="px-sec px-screen" id="bundles" data-fit aria-labelledby="bundles-title">
+      <div class="wrap px-fit">
         <div class="px-sec-h">
-          <div><h2 id="bundles-title">Monthly bundles</h2><p>Posting every week? Once you know you like my edits, bundle a month of them. One price, your slot is kept for you, and every clip costs less.</p></div>
+          <h2 id="bundles-title">Monthly bundles</h2>
+          <p>Posting every week? Once you like my edits, bundle a month of them. One price, your slot is kept, and every clip costs less.</p>
           <span class:list={['status', slots.open === 0 && 'px-full']}><b>{slots.open} of {slots.total}</b>&nbsp;monthly slots open</span>
         </div>
-        <ol class="px-how">{pricing.steps.map(([title, sub]) => <li><div><b>{title}</b><span>{sub}</span></div></li>)}</ol>
-        <div class="px-plans">
+        <div class="px-plans px-row">
           {pricing.bundles.map((b) => {
             const s = b.sizes[b.start];
             return (
               <article class:list={['px-plan', `px-${b.id}`]} data-bundle={JSON.stringify(b.sizes)}>
-                <div><span class="px-tag">{b.tag}</span><h3>{b.name}</h3><p class="px-who">{b.who}</p></div>
+                <span class="px-tag">{b.tag}</span>
+                <h3>{b.name}</h3>
+                <p class="px-who">{b.who}</p>
                 <div class="px-size" role="group" aria-label={`${b.name}: clips a month`}>
                   <span class="ui">Clips a month</span>
                   {b.sizes.map((size, i) => <button class="tab" type="button" aria-pressed={String(i === b.start)} data-size={i}>{size.shorts}</button>)}
@@ -87,25 +94,36 @@ const discord = socials.find((s) => s.id === 'discord')?.href ?? '/contact';
                   <div class="px-plus" aria-hidden="true">+</div>
                   <div class="px-cnt"><b data-k="thumbnails">{s.thumbnails}</b><span class="ui">Thumbnails</span></div>
                 </div>
+                {b.note && <p class="px-swap">{b.note}</p>}
                 <div class="px-price" aria-live="polite">
-                  <b data-k="price">{php(s.price)}</b><span class="ui">/ month</span><span class="px-usd" data-k="usd">≈ ${s.usd}</span>
-                  <p class="px-save" data-k="save">Save {php(s.save)} vs single edits</p>
+                  <div><b data-k="price">{php(s.price)}</b><span class="ui">/ month</span><span class="px-usd" data-k="usd">≈ ${s.usd}</span>
+                    <p class="px-save" data-k="save">Save {php(s.save)} vs single edits</p></div>
+                  <a class="btn gold" href={contact(b.contact)}>{bundleCta(b.cta)}</a>
                 </div>
-                <dl class="px-facts px-two">{filled(b.rows as Row[]).map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-                <a class="btn gold" href={contact(b.contact)}>{bundleCta(b.cta)}</a>
+                <ul class="px-terms">{filled(b.rows as Row[]).map(([k, v]) => <li><span>{k}:</span>&nbsp;{v}</li>)}</ul>
               </article>
             );
           })}
         </div>
+        <p class="px-swipe ui" aria-hidden="true">Swipe to see both →</p>
+      </div>
+    </section>
+    <section class="px-band" aria-label="How monthly bundles work">
+      <div class="wrap">
+        <ol class="px-how">{pricing.steps.map(([title, sub]) => <li><div><b>{title}</b><span>{sub}</span></div></li>)}</ol>
         <p class="px-note">Not sure which one fits? <a href={discord} target="_blank" rel="noopener noreferrer">Message me on Discord</a> and tell me how often you stream.</p>
       </div>
     </section>
 
-    <section class="px-sec" id="hub" aria-labelledby="hub-title">
-      <div class="wrap">
-        <div class="px-sec-h"><div><h2 id="hub-title">Creator Hub</h2><p>{pricing.hub.intro}</p></div><span class="status">{labelFor(status.webDesign)}</span></div>
-        {web.process && <ol class="px-steps" aria-label="Process">{web.process.map((s) => <li>{s}</li>)}</ol>}
-        <div class="px-tiers">
+    <section class="px-sec px-screen" id="hub" data-fit aria-labelledby="hub-title">
+      <div class="wrap px-fit">
+        <div class="px-sec-h">
+          <h2 id="hub-title">Creator Hub <span class="px-h2-sub">Website design &amp; development</span></h2>
+          <p>{pricing.hub.intro}</p>
+          <span class="status">{labelFor(status.webDesign)}</span>
+        </div>
+        {web.process && <ol class="px-steps" aria-label="How a website is made">{web.process.map((s) => <li>{s}</li>)}</ol>}
+        <div class="px-tiers px-row">
           {web.tiers.map((t, i) => {
             const copy = pricing.hub.tiers[i];
             return (
@@ -122,14 +140,17 @@ const discord = socials.find((s) => s.id === 'discord')?.href ?? '/contact';
             );
           })}
         </div>
+        <p class="px-swipe ui" aria-hidden="true">Swipe to see all 3 →</p>
         <div class="px-care"><div><h3>{pricing.hub.care.name}</h3><p>{pricing.hub.care.text}</p></div><b>{pricing.hub.care.price}</b></div>
-        <p class="px-note">{pricing.hub.bigger} {web.addons.filter((a) => !/maintenance/i.test(a.name)).map((a) => `${a.name} ${a.price}`).join(' · ')}.</p>
       </div>
+    </section>
+    <section class="px-band" aria-label="Bigger website projects">
+      <div class="wrap"><p class="px-note" style="margin:0">{pricing.hub.bigger} {web.addons.filter((a) => !/maintenance/i.test(a.name)).map((a) => `${a.name} ${a.price}`).join(' · ')}.</p></div>
     </section>
 
     <section class="px-sec" aria-labelledby="faq-title">
-      <div class="wrap">
-        <div class="px-sec-h"><div><h2 id="faq-title">Questions</h2></div></div>
+      <div class="wrap px-faq-wrap">
+        <div class="px-sec-h"><h2 id="faq-title">Questions</h2></div>
         <div class="px-faq">
           {pricing.faq.map(([q, a], i) => (
             <details open={i === 0}><summary>{q}</summary><p>{a}{/Terms/.test(a) && <> <a href="/terms#revisions">Read the Terms</a></>}</p></details>
@@ -148,7 +169,41 @@ const discord = socials.find((s) => s.id === 'discord')?.href ?? '/contact';
 </Site>
 
 <script>
-  // Bundle size picker: swaps the counts, price and savings in place.
+  // ---- Fit each screen section to the window ----
+  // A section fills the space under the navbar (the first one also leaves room for the page header).
+  // If its content is taller than that, it scales down a little, then drops the optional blurbs (.px-tight)
+  // and scales further, never below 72% (56% on very short windows). Runs on load, on resize and once the fonts are in. Phones swipe the card rows sideways.
+  const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-fit]'));
+  const bar = document.querySelector<HTMLElement>('.bar');
+  const head = document.querySelector<HTMLElement>('#p-pricing .page-head');
+  function fit() {
+    const top = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
+    sections.forEach((sec) => {
+      const box = sec.querySelector<HTMLElement>('.px-fit');
+      if (!box) return;
+      box.style.zoom = '';
+      sec.classList.remove('px-tight');
+      sec.style.minHeight = '';
+      // Layout px per screen px inside this section (the page itself is zoomed by --ui-scale).
+      const rect = sec.getBoundingClientRect();
+      const toLayout = rect.height ? sec.offsetHeight / rect.height : 1;
+      const room = innerHeight - top - (sec.dataset.fit === 'first' && head ? head.getBoundingClientRect().height : 0);
+      sec.style.minHeight = `${Math.floor(room * toLayout)}px`;
+      const need = () => box.getBoundingClientRect().height;
+      // A small shrink keeps the blurbs; only a short window loses them. Very short windows (a phone held
+      // sideways) may scale further so nothing is cut off.
+      if (room / need() < .9) sec.classList.add('px-tight');
+      const scale = Math.max(innerHeight < 520 ? .56 : .72, Math.min(1, (room - 4) / need()));
+      if (scale < 1) box.style.zoom = String(Math.floor(scale * 100) / 100);
+    });
+  }
+  let raf = 0;
+  const queue = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit); };
+  fit();
+  addEventListener('resize', queue);
+  document.fonts?.ready.then(queue);
+
+  // ---- Bundle size picker: swaps the counts, price and savings in place ----
   const php = (n: number) => `PHP ${n.toLocaleString('en-US')}`;
   document.querySelectorAll<HTMLElement>('[data-bundle]').forEach((card) => {
     const sizes = JSON.parse(card.dataset.bundle!) as { shorts: number; highlights: number; thumbnails: number; price: number; usd: number; save: number }[];
@@ -162,10 +217,36 @@ const discord = socials.find((s) => s.id === 'discord')?.href ?? '/contact';
       if (price && !matchMedia('(prefers-reduced-motion: reduce)').matches) { price.classList.remove('bump'); void price.offsetWidth; price.classList.add('bump'); }
     }));
   });
-  // Jump tabs: highlight the section in view.
+
+  // ---- Jump tabs: highlight the section in view ----
   const tabs = Array.from(document.querySelectorAll<HTMLAnchorElement>('.svc-tabs a'));
   const io = new IntersectionObserver((entries) => entries.forEach((e) => {
     if (e.isIntersecting) tabs.forEach((t) => t.classList.toggle('on', t.hash === `#${e.target.id}`));
   }), { rootMargin: '-40% 0px -55% 0px' });
   tabs.forEach((t) => { const el = document.querySelector(t.hash); if (el) io.observe(el); });
+
+  // ---- Jump tabs: glide down to the section (instant with reduced motion) ----
+  let glide = 0;
+  const ease = (t: number) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  tabs.forEach((tab) => tab.addEventListener('click', (event) => {
+    const target = document.querySelector<HTMLElement>(tab.hash);
+    if (!target) return;
+    event.preventDefault();
+    tabs.forEach((t) => t.classList.toggle('on', t === tab));
+    history.replaceState(null, '', tab.hash);
+    const barBottom = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
+    const from = scrollY, to = Math.max(0, from + target.getBoundingClientRect().top - barBottom);
+    cancelAnimationFrame(glide);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { scrollTo({ top: to, behavior: 'instant' }); return; }
+    // Longer trips take a little longer, between 0.45 s and 0.9 s.
+    const ms = Math.min(900, Math.max(450, Math.abs(to - from) * .45)), start = performance.now();
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / ms);
+      scrollTo({ top: from + (to - from) * ease(t), behavior: 'instant' });
+      if (t < 1) glide = requestAnimationFrame(step);
+    };
+    glide = requestAnimationFrame(step);
+  }));
+  // A wheel or touch during the glide hands control back to the visitor.
+  ['wheel', 'touchstart', 'keydown'].forEach((type) => addEventListener(type, () => cancelAnimationFrame(glide), { passive: true }));
 </script>

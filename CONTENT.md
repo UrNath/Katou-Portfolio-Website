@@ -22,7 +22,8 @@ Compare tiers is hidden while a service has only one tier. To add a package, app
 - Everything else is in `src/data/pricing.json`: the **Video edit** (PHP 3,000, 8 to 15 min) and **MV edit** (quote) cards, the two monthly bundles with their sizes and prices, the monthly slot count (`slots.total`, `slots.taken`), the Creator Hub names and blurbs, the Monthly care line, and the FAQ.
 - A row with an empty value (for example Video and MV turnaround) is left off the page until it is filled in.
 - When open slots reach 0, the bundle buttons read "Join the waitlist" and the slot chip turns peach.
-- Bundle prices are about 15% off single rates with thumbnails included. Paid upfront each month; unused clips roll over one month.
+- Video edits are priced per minute, rounded up, no minimum: normal edit (subtitles, motion graphics, a few effects) PHP 500 a minute, high-retention edit (same effects and pacing as the shorts) PHP 1,000 a minute.
+- Bundle price = shorts × PHP 1,000, minus a discount that grows PHP 500 per size: Starter 8 / 10 / 12 take off 500 / 1,000 / 1,500, Growth 16 / 18 / 20 take off 2,000 / 2,500 / 3,000. Every thumbnail is free. Prices: Starter PHP 7,500 / 9,000 / 10,500, Growth PHP 14,000 / 15,500 / 17,000. In Growth the shorts are an allowance (PHP 1,000 each) that can be swapped for normal videos at PHP 425 a minute (85% of PHP 500). "Save" compares against single shorts with paid thumbnails (PHP 500 each). Dollar lines use ₱3,800 = $60. Paid upfront each month; unused clips roll over one month.
 - Contact form services: Short edit, Video edit, MV edit, Monthly bundle: Starter, Monthly bundle: Growth, Creator Hub website, Not sure yet. Pricing buttons preselect them with `?service=`. The old `?service=editing` still works and picks Short edit.
 - Home: tags read "VTuber clip editor · Creator websites · Commissions open". The tagline is `role` in `src/data/site-settings.json`.
 
