@@ -225,10 +225,8 @@ function init(api: NonNullable<Window['nkClients']>, ov: HTMLElement, top: HTMLE
     const sc = lerp(a.w, b.w, e) / b.w;
     FLY.style.transform = `translate(${(lerp(a.x, b.x, e) - b.x).toFixed(1)}px,${(lerp(a.y, b.y, e) - b.y).toFixed(1)}px) scale(${sc.toFixed(4)})`;
     if (lite()) { FLY.style.filter = 'drop-shadow(12px 16px 0 rgb(0 0 0 / .3))'; flyW.style.clipPath = 'none'; return; }
-    const o = (3 * (1 - e) / sc).toFixed(2);
-    // white sticker outline in the card fades into the page's own rim light, glow and cast shadow
-    const g = e.toFixed(3);
-    FLY.style.filter = `drop-shadow(${o}px 0 0 #eef1f6) drop-shadow(-${o}px 0 0 #eef1f6) drop-shadow(0 ${o}px 0 #eef1f6) drop-shadow(0 -${o}px 0 #eef1f6) drop-shadow(0 0 ${(1.5 * e).toFixed(2)}px ${pal.rim}) drop-shadow(0 0 ${(26 * e).toFixed(1)}px ${hexA(pal.acc, .6 * e)}) drop-shadow(${lerp(10, 16, e).toFixed(1)}px ${lerp(12, 22, e).toFixed(1)}px ${(20 * e).toFixed(1)}px rgba(0,0,0,${lerp(.3, .42, +g).toFixed(3)}))`;
+    // the card's soft cast shadow grows into the page's own rim light, glow and cast shadow
+    FLY.style.filter = `drop-shadow(0 0 ${(1.5 * e).toFixed(2)}px ${pal.rim}) drop-shadow(0 0 ${(26 * e).toFixed(1)}px ${hexA(pal.acc, .6 * e)}) drop-shadow(${lerp(10, 16, e).toFixed(1)}px ${lerp(12, 22, e).toFixed(1)}px ${lerp(14, 20, e).toFixed(1)}px rgba(0,0,0,.42))`;
     flyW.style.clipPath = clip;
   }
   // where the art is actually drawn on the page (object-fit: contain, anchored to the bottom)

@@ -41,7 +41,7 @@ html.cp-landed .client:not([hidden]) .char-echo { animation: cp-echo .45s ease b
 /* the model breaks out of the card on the left and top; the wrapper's clip hides it behind the right edge and bottom */
 .cp-model { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
 .cp-model img, .cp-fly { position: absolute; max-width: none; }
-.cp-model img { filter: drop-shadow(3px 0 0 #eef1f6) drop-shadow(-3px 0 0 #eef1f6) drop-shadow(0 3px 0 #eef1f6) drop-shadow(0 -3px 0 #eef1f6) drop-shadow(10px 12px 0 rgb(10 20 60 / .55)); }
+.cp-model img { filter: drop-shadow(10px 12px 14px rgb(0 0 0 / .42)); }
 .cp-flyw { position: absolute; inset: 0; visibility: hidden; }
 
 /* hover name: the page's name style, a darkened corner in the client's own deep colour, a glowing slanted bar */
