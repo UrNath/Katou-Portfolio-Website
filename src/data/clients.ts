@@ -75,7 +75,6 @@ export const clientProfiles: Record<string, ClientProfile> = {
         note: 'Former persona',
         // Same 916x991 box as the other models, zoomed in so the art's cut-off right edge sits off screen; the image (1128x1536, top tenth empty) sits centred at the bottom of it.
         art: { src: '/clients/pidge-foreground.webp', width: 916, height: 991, height_pct: 115, bottom_pct: -6, right_pct: -10, eyes: { x: 50, y: 30, w: .2 } },
-        background: '/clients/pidge-background.webp',
       },
     ],
   },
