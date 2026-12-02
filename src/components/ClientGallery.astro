@@ -107,7 +107,7 @@ const socialLabel = { youtube: 'YouTube', discord: 'Discord', tiktok: 'TikTok' }
                       )}
                       <span class="gem-icon">{reel ? <Icon name="play" size={18} /> : '?'}</span>
                     </span>
-                    <span class="gem-label">{reel ? `Reel 0${reelIndex + 1}` : 'Placeholder'}</span>
+                    {!reel && <span class="gem-label">Placeholder</span>}
                   </button>
                 </li>
               ))}
