@@ -150,8 +150,8 @@ const mailIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
         <div class="sheet" id="sheet" hidden>
           <div class="wrap">
             <nav aria-label="Mobile">
-              {nav.map(([key, href, label, meta]) => <a href={href} data-p={key} aria-current={page === key ? 'page' : undefined}>{label} <small>{meta}</small></a>)}
-              <a href="/contact" data-p="contact" aria-current={page === 'contact' ? 'page' : undefined}>Contact <small>Discord or email</small></a>
+              {nav.map(([key, href, label]) => <a href={href} data-p={key} aria-current={page === key ? 'page' : undefined}>{label}</a>)}
+              <a href="/contact" data-p="contact" aria-current={page === 'contact' ? 'page' : undefined}>Contact</a>
             </nav>
             <div class="sheet-foot">
               <div class="socs">
