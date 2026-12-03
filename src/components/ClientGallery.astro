@@ -211,10 +211,9 @@ const socialLabel = { youtube: 'YouTube', discord: 'Discord', tiktok: 'TikTok' }
     clients.forEach((client) => { const src = client.dataset.cutArt; if (src) { const img = new Image(); img.decoding = 'async'; img.src = src; } });
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const posterOnly = () => document.documentElement.classList.contains('poster-only');
-    // Timing and gesture tuning (documented in docs/FEATURES.md).
+    // Timing tuning (documented in docs/FEATURES.md).
     // The cut-in runs 1.55 s; the client swaps at 640 ms while the bands cover the stage.
     const SWITCH = { leave: 640, enter: 920, reducedLeave: 160, reducedEnter: 200 };
-    const SWIPE = { start: 10, distance: .28, velocity: .45, settle: 280 };
     let current = 0;
     let busy = false;
     let pending: number | undefined;
@@ -316,89 +315,6 @@ const socialLabel = { youtube: 'YouTube', discord: 'Discord', tiktok: 'TikTok' }
       event.preventDefault();
       go((pending ?? current) + step);
     });
-
-    // ---- Touch swipe: the current client follows the finger and its neighbour
-    // peeks in from the side. Release commits past a distance or speed
-    // threshold, otherwise both slide back. Transforms only. ----
-    let drag: { id: number; x: number; y: number; lastX: number; time: number; velocity: number; locked: boolean; side: number } | undefined;
-    let swiped = false;
-    const neighbour = (side: number) => clients[(current + side + clients.length) % clients.length];
-    function place(dx: number) {
-      const width = stage.clientWidth;
-      const side = dx < 0 ? 1 : -1;
-      if (drag && drag.side !== side) {
-        if (drag.side) { const old = neighbour(drag.side); old.hidden = true; old.style.transform = ''; }
-        drag.side = side;
-        neighbour(side).hidden = false;
-      }
-      clients[current].style.transform = `translate3d(${dx}px, 0, 0)`;
-      neighbour(side).style.transform = `translate3d(${dx + side * width}px, 0, 0)`;
-    }
-    function settleSwipe(dx: number, side: number, commit: boolean) {
-      const width = stage.clientWidth;
-      const from = clients[current];
-      const to = neighbour(side);
-      const end = commit ? -side * width : 0;
-      busy = true;
-      const options = { duration: SWIPE.settle, easing: 'cubic-bezier(.2, .8, .2, 1)' };
-      from.style.transform = '';
-      to.style.transform = '';
-      to.animate([{ transform: `translate3d(${dx + side * width}px, 0, 0)` }, { transform: `translate3d(${end + side * width}px, 0, 0)` }], options);
-      from.animate([{ transform: `translate3d(${dx}px, 0, 0)` }, { transform: `translate3d(${end}px, 0, 0)` }], options).finished.finally(() => {
-        if (commit) {
-          from.hidden = true;
-          current = clients.indexOf(to);
-          paint();
-        } else to.hidden = true;
-        busy = false;
-      });
-    }
-    stage.addEventListener('pointerdown', (event) => {
-      swiped = false;
-      if (event.pointerType !== 'touch' || !event.isPrimary || busy || clients.length < 2) return;
-      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, lastX: event.clientX, time: event.timeStamp, velocity: 0, locked: false, side: 0 };
-    });
-    stage.addEventListener('pointermove', (event) => {
-      if (!drag || drag.id !== event.pointerId) return;
-      const dx = event.clientX - drag.x;
-      const dy = event.clientY - drag.y;
-      if (!drag.locked) {
-        // Below the threshold this is still a tap; a mostly vertical move is not a swipe.
-        if (Math.abs(dy) > SWIPE.start && Math.abs(dy) >= Math.abs(dx)) { drag = undefined; return; }
-        if (Math.abs(dx) < SWIPE.start) return;
-        drag.locked = true;
-        swiped = true;
-        disarm();
-        stage.setPointerCapture(event.pointerId);
-      }
-      drag.velocity = (event.clientX - drag.lastX) / Math.max(1, event.timeStamp - drag.time);
-      drag.lastX = event.clientX;
-      drag.time = event.timeStamp;
-      if (!reduced.matches) place(dx);
-    });
-    function endDrag(event: PointerEvent) {
-      if (!drag || drag.id !== event.pointerId) return;
-      const gesture = drag;
-      drag = undefined;
-      if (!gesture.locked) return;
-      const dx = gesture.lastX - gesture.x;
-      const side = dx < 0 ? 1 : -1;
-      const speed = event.timeStamp - gesture.time < 100 ? gesture.velocity * -side : 0;
-      const commit = event.type === 'pointerup' && speed > -SWIPE.velocity &&
-        (Math.abs(dx) >= stage.clientWidth * SWIPE.distance || (Math.abs(dx) >= 24 && speed > SWIPE.velocity));
-      // Reduced motion: nothing tracked the finger, so a committed swipe uses the plain fade.
-      if (reduced.matches) { if (commit) go(current + side); return; }
-      settleSwipe(dx, gesture.side || side, commit);
-    }
-    stage.addEventListener('pointerup', endDrag);
-    stage.addEventListener('pointercancel', endDrag);
-    // A finished swipe must not also count as a tap on whatever it started on.
-    stage.addEventListener('click', (event) => {
-      if (!swiped) return;
-      swiped = false;
-      event.preventDefault();
-      event.stopPropagation();
-    }, true);
 
     // ---- Tabs and skins ----
     stage.querySelectorAll<HTMLElement>('[role="tablist"]').forEach((list) => {
